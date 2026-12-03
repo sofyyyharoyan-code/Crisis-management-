@@ -1,0 +1,5122 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+ 
+<style>
+  :root {
+  --bg: #f5f5f1;
+  --panel: #fff;
+  --panel-2: #eef3ee;
+  --text: #18261e;
+  --muted: #66736a;
+  --line: #dce5dc;
+  --blue: #005826;
+  --blue-2: #003f1c;
+  --gold: #d1aa67;
+  --green: #16845b;
+  --red: #c84c4c;
+  --shadow: 0 16px 42px rgba(24, 54, 34, .10);
+
+  --co-green: #005826;
+  --co-gold: #d1aa67;
+  --co-ink: #18261e;
+  --co-muted: #66736a;
+  --co-line: #dce5dc;
+  --co-white: #fff;
+  --co-soft: #f3f6fb;
+}
+
+body.dark {
+  --bg: #101a14;
+  --panel: #18251c;
+  --panel-2: #223329;
+  --text: #eef5ef;
+  --muted: #adbaaf;
+  --line: #34483a;
+  --blue: #81c99a;
+  --blue-2: #b3e1c0;
+  --gold: #e4c17e;
+  --green: #59d5a4;
+  --red: #ff8585;
+  --shadow: 0 14px 38px rgba(0, 0, 0, .22);
+
+  --co-ink: #eaf1fb;
+  --co-muted: #a4b2c6;
+  --co-line: #314158;
+  --co-white: #182332;
+  --co-soft: #202f42;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans Armenian", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 5% 10%, rgba(0, 88, 38, .045), transparent 24rem),
+    var(--bg);
+  transition: background .2s, color .2s;
+}
+
+button, select, input { font: inherit; }
+button { color: inherit; }
+a { color: var(--blue); }
+
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: min(150vw, 2500px);
+  height: min(50vw, 2500px);
+  transform: translate(-50%, -50%);
+  background: #fff url("https://kilikia.am/build/assets/android-icon-192x192-C2TSXRzq.png") center / contain no-repeat;
+  opacity: .13;
+  pointer-events: none;
+}
+
+aside {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 13px clamp(16px, 3vw, 42px);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 5px 22px rgba(20, 45, 28, .06);
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 42px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding-left: 52px;
+}
+
+.brand::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  transform: translateY(-50%);
+  background: url("https://kilikia.am/build/assets/android-icon-192x192-C2TSXRzq.png") center / contain no-repeat;
+}
+
+.brand strong { font-size: 15px; }
+.brand span { color: var(--muted); font-size: 11px; }
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  margin-left: auto;
+  scrollbar-width: thin;
+}
+
+.nav-btn {
+  flex: 0 0 auto;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: .2s;
+}
+
+.nav-btn:hover, .nav-btn.active {
+  border-color: var(--line);
+  background: var(--panel-2);
+  color: var(--blue);
+}
+
+main {
+  width: 100%;
+  max-width: 1580px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 22px clamp(16px, 3vw, 42px) 40px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 21px;
+}
+
+.eyebrow { color: var(--muted); font-size: 12px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.tool-btn {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,.03);
+}
+
+.tool-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+.page { display: none; animation: appear .25s ease; }
+.page.active { display: block; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, .65fr);
+  align-items: stretch;
+  gap: 28px;
+  min-height: clamp(520px, 68vh, 760px);
+  padding: clamp(28px, 5vw, 72px);
+  overflow: hidden;
+  border: 1px solid rgba(209, 170, 103, .35);
+  border-radius: 24px;
+  background: #092c1a;
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+.hero-video, .hero-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-video { z-index: -2; overflow: hidden; }
+
+.hero-video iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 56.25vw;
+  min-width: 177.78vh;
+  min-height: 100%;
+  transform: translate(-50%, -50%);
+  border: 0;
+  pointer-events: none;
+}
+
+.hero-overlay {
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(4, 28, 16, .88), rgba(4, 28, 16, .50) 58%, rgba(4, 28, 16, .25)),
+    linear-gradient(0deg, rgba(4, 28, 16, .42), transparent 55%);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 4%;
+  width: min(34vw, 440px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background: url("https://kilikia.am/build/assets/android-icon-192x192-C2TSXRzq.png") center / contain no-repeat;
+  opacity: .12;
+  filter: grayscale(1) brightness(0) invert(1);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.tag, #company .co-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid rgba(232, 204, 145, .5);
+  border-radius: 99px;
+  background: rgba(0, 88, 38, .45);
+  font-size: 11px;
+  letter-spacing: .04em;
+  backdrop-filter: blur(8px);
+}
+
+.hero h1 {
+  max-width: 760px;
+  margin: 21px 0 12px;
+  font-size: clamp(34px, 5vw, 60px);
+  letter-spacing: -.025em;
+  line-height: 1.18;
+}
+
+.hero h1 span { display: block; color: #e8cc91; }
+
+.hero-description {
+  max-width: 670px;
+  margin: 8px 0 0;
+  color: rgba(255,255,255,.84);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
+
+.hero-btn {
+  min-height: 44px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform .2s;
+}
+
+.hero-btn:hover { transform: translateY(-2px); }
+.hero-btn.primary { border: 1px solid #e8cc91; background: #e8cc91; color: #06451f; }
+
+.hero-btn.secondary {
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.hero-authors { display: flex; align-items: center; gap: 11px; margin-top: 26px; }
+
+.author-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(232, 204, 145, .5);
+  border-radius: 50%;
+  background: rgba(255,255,255,.13);
+  color: #f1d99e;
+}
+
+.hero-authors small, .hero-authors strong { display: block; }
+.hero-authors small { margin-bottom: 3px; color: rgba(255,255,255,.7); font-size: 11px; }
+.hero-authors strong { font-size: 13px; }
+
+.hero-side {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 260px;
+}
+
+.hero-stat {
+  z-index: 1;
+  width: 100%;
+  max-width: 270px;
+  padding: 20px;
+  border: 1px solid rgba(232, 204, 145, .38);
+  border-radius: 16px;
+  background: rgba(0, 36, 18, .48);
+  backdrop-filter: blur(8px);
+}
+
+.hero-stat span, .hero-stat strong, .hero-stat small { display: block; }
+.hero-stat span, .hero-stat small { color: rgba(255,255,255,.76); }
+.hero-stat span { font-size: 12px; }
+.hero-stat strong { margin: 10px 0 6px; color: #f1d99e; font-size: 30px; }
+.hero-stat small { line-height: 1.5; }
+
+.home-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin: 34px 2px 17px;
+}
+
+.home-kicker {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.home-intro h2 { margin: 7px 0 0; font-size: clamp(21px, 3vw, 28px); }
+.home-intro p { max-width: 480px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+.home-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 205px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--blue);
+  box-shadow: 0 20px 42px rgba(24, 54, 34, .15);
+}
+
+.home-card-icon {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  background: rgba(0, 88, 38, .09);
+  color: #005826;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.home-card-title { font-size: 16px; font-weight: 700; }
+.home-card-text { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+.home-card-link {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 16px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 7px 0 19px;
+}
+
+h2 { margin: 0 0 7px; font-size: clamp(23px, 3vw, 31px); }
+h3 { margin: 0 0 12px; font-size: 17px; }
+.sub { margin: 0; color: var(--muted); line-height: 1.65; }
+
+.grid { display: grid; gap: 15px; }
+.grid.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.metric-name { color: var(--muted); font-size: 12px; }
+.metric-value { margin: 10px 0 6px; font-size: 25px; font-weight: 800; }
+.metric-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+.callout {
+  margin: 16px 0;
+  padding: 15px 17px;
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.callout strong { color: var(--text); }
+
+.pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--panel-2);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.chart-wrap { position: relative; height: 300px; }
+canvas { display: block; width: 100%; height: 100%; }
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+table { width: 100%; min-width: 720px; border-collapse: collapse; }
+
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+th:first-child, td:first-child { text-align: left; }
+th { position: sticky; top: 0; z-index: 1; background: var(--panel-2); color: var(--text); }
+tr:last-child td { border-bottom: 0; }
+
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.dictionary-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.dictionary-tools input, .dictionary-tools select, #yearSelect {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.dictionary { display: grid; gap: 10px; }
+
+.term {
+  scroll-margin-top: 24px;
+  padding: 15px 17px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+.term h3 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.term p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.formula { margin: 8px 0; color: var(--blue); font: 12px "Courier New", monospace; }
+.footnote { margin-top: 14px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+footer { padding: 24px 4px 0; color: var(--muted); font-size: 11px; }
+
+#company { --co-green: #005826; --co-gold: #d1aa67; }
+
+#company .co-cover {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(480px, 62vh, 700px);
+  overflow: hidden;
+  border: 1px solid rgba(209, 170, 103, .35);
+  border-radius: 22px;
+  background: #0b3027;
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+#company .co-cover-video,
+#company .co-cover-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#company .co-cover-video iframe { border: 0; pointer-events: none; }
+
+#company .co-cover-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 25, 14, .82), rgba(3, 25, 14, .35)),
+    linear-gradient(0deg, rgba(3, 25, 14, .3), transparent);
+}
+
+#company .co-cover-content {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  padding: clamp(28px, 6vw, 70px);
+}
+
+#company .co-label { font-size: 12px; }
+
+#company .co-cover h1 {
+  margin: 20px 0 12px;
+  font-size: clamp(34px, 6vw, 60px);
+  line-height: 1.1;
+}
+
+#company .co-cover p {
+  max-width: 690px;
+  margin: 0;
+  color: rgba(255,255,255,.87);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+#company .co-section { margin-top: 48px; }
+#company .co-heading { margin-bottom: 21px; }
+
+#company .co-heading small {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--co-green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+#company .co-heading h2 {
+  margin: 0;
+  color: var(--co-ink);
+  font-size: clamp(23px, 3.3vw, 34px);
+}
+
+#company .co-heading p {
+  max-width: 760px;
+  margin: 9px 0 0;
+  color: var(--co-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+#company .co-about-grid {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 18px;
+}
+
+#company .co-panel {
+  padding: clamp(19px, 3vw, 28px);
+  border: 1px solid var(--co-line);
+  border-radius: 18px;
+  background: var(--co-white);
+  box-shadow: var(--shadow);
+}
+
+#company .co-panel p {
+  margin: 0 0 13px;
+  color: var(--co-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+#company .co-panel p:last-child { margin-bottom: 0; }
+
+#company .co-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#company .co-fact {
+  padding: 17px;
+  border: 1px solid var(--co-line);
+  border-radius: 13px;
+  background: var(--co-soft);
+}
+
+#company .co-fact strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--co-green);
+  font-size: 24px;
+}
+
+#company .co-fact span {
+  color: var(--co-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#company .co-founders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+#company .co-founder {
+  overflow: hidden;
+  border: 1px solid var(--co-line);
+  border-radius: 18px;
+  background: var(--co-white);
+  box-shadow: var(--shadow);
+}
+
+#company .co-founder img {
+  display: block;
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  object-position: center 25%;
+  background: var(--co-soft);
+}
+
+#company .co-founder-content { padding: 20px; }
+
+#company .co-founder h3 {
+  margin: 0 0 4px;
+  color: var(--co-ink);
+  font-size: 18px;
+}
+
+#company .co-founder .co-role {
+  margin: 0 0 13px;
+  color: var(--co-green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#company .co-founder p:last-child {
+  margin: 0;
+  color: var(--co-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+#company .co-timeline { display: grid; gap: 12px; }
+
+#company .co-event {
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr);
+  gap: 17px;
+  padding: 18px;
+  border: 1px solid var(--co-line);
+  border-radius: 14px;
+  background: var(--co-white);
+}
+
+#company .co-year { color: var(--co-green); font-size: 16px; font-weight: 800; }
+
+#company .co-event p {
+  margin: 0;
+  color: var(--co-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+#company .co-export {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+
+#company .co-export-countries {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+#company .co-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid var(--co-line);
+  border-radius: 999px;
+  background: var(--co-white);
+  color: var(--co-ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 5px 16px rgba(24, 54, 34, .07);
+}
+
+#company .co-map-wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: clamp(8px, 2vw, 18px);
+  border: 1px solid var(--co-line);
+  border-radius: 20px;
+  background: var(--co-white);
+  box-shadow: var(--shadow);
+}
+
+#company .co-map {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+#company .co-products {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#company .co-product {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--co-line);
+  border-radius: 18px;
+  background: var(--co-white);
+  color: var(--co-ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform .2s, border-color .2s;
+}
+
+#company .co-product:hover { transform: translateY(-4px); border-color: var(--co-gold); }
+
+#company .co-product img {
+  display: block;
+  width: 100%;
+  height: 250px;          /* նկարի դաշտի բարձրությունը */
+  padding: 12px;
+  object-fit: contain;    /* ամբողջ նկարը՝ առանց կտրելու */
+  object-position: center;
+  background: #050806;    /* սև ֆոնը միաձուլվում է նկարների հետ */
+}
+
+#company .co-product span {
+  padding: 13px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+#company .co-disclaimer {
+  margin-top: 20px;
+  padding: 14px 17px;
+  border-left: 4px solid var(--co-gold);
+  border-radius: 9px;
+  background: var(--co-soft);
+  color: var(--co-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.no-results {
+  padding: 15px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #company .co-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  aside {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  nav { width: 100%; margin-left: 0; }
+  .nav-btn { padding: 9px 10px; font-size: 12px; }
+  main { padding: 13px 13px 30px; }
+
+  .hero {
+    min-height: 620px;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 28px 22px;
+    border-radius: 18px;
+  }
+
+  .hero-video iframe {
+    width: 177.78vh;
+    height: 100vh;
+    min-width: 100%;
+    min-height: 100%;
+  }
+
+  .hero::after { top: 32%; right: -45px; width: 250px; opacity: .09; }
+  .hero-overlay { background: linear-gradient(90deg, rgba(4, 28, 16, .84), rgba(4, 28, 16, .48)); }
+  .hero-side { min-height: 125px; }
+  .hero-stat { max-width: 100%; padding: 14px 16px; }
+  .hero-stat strong { font-size: 24px; }
+
+  .home-intro { display: block; margin-top: 27px; }
+  .home-intro p { margin-top: 9px; }
+  .home-cards, .grid.cards, .grid.two { grid-template-columns: 1fr; }
+  .home-card { min-height: 160px; }
+  .chart-wrap { height: 260px; }
+
+  #company .co-cover { min-height: 360px; }
+  #company .co-cover-video iframe { pointer-events: auto; }
+  #company .co-about-grid, #company .co-founders { grid-template-columns: 1fr; }
+  #company .co-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #company .co-event { grid-template-columns: 1fr; gap: 7px; }
+  #company .co-founder img { height: 260px; }
+  #company .co-export-countries { justify-content: flex-start; gap: 8px; }
+  #company .co-country { padding: 8px 10px; font-size: 12px; }
+  #company .co-map-wrap { padding: 6px; border-radius: 14px; }
+}
+
+@media (max-width: 420px) {
+  #company .co-products { grid-template-columns: 1fr 1fr; gap: 9px; }
+  #company .co-product img {height: 200px; padding: 8px; }
+  #company .co-facts { gap: 8px; }
+  #company .co-fact { padding: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Ֆինանսական վերլուծության նոր բաժին */
+#analysis {
+  --an-green: #087443;
+  --an-gold: #c99b49;
+  --an-red: #c84c4c;
+  --an-blue: #4a79c9;
+  --an-purple: #8870c7;
+}
+
+#analysis .analysis-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: clamp(22px, 4vw, 38px);
+  border-radius: 21px;
+  background: linear-gradient(125deg, #063d25, #126642 68%, #b18a49);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+#analysis .analysis-kicker,
+#analysis .analysis-overline {
+  color: var(--an-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+#analysis .analysis-kicker {
+  color: #f0d89f;
+}
+
+#analysis .analysis-hero h2 {
+  margin: 12px 0 9px;
+  color: #fff;
+  font-size: clamp(25px, 4vw, 38px);
+}
+
+#analysis .analysis-hero p {
+  max-width: 780px;
+  margin: 0;
+  color: rgba(255,255,255,.82);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+#analysis .analysis-year-box {
+  flex: 0 0 175px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 14px;
+  background: rgba(0,0,0,.15);
+}
+
+#analysis .analysis-year-box label,
+#analysis .chart-select-wrap span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#analysis #yearSelect,
+#analysis .chart-select-wrap select {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#analysis .analysis-year-box select {
+  border-color: rgba(255,255,255,.35);
+}
+
+#analysis .analysis-notice,
+#analysis .analysis-warning {
+  margin: 15px 0;
+  padding: 13px 16px;
+  border-left: 4px solid var(--an-gold);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#analysis .analysis-notice strong {
+  color: var(--text);
+}
+
+#analysis .analysis-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+
+#analysis .analysis-kpi {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+#analysis .analysis-kpi-label {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#analysis .analysis-kpi-value {
+  margin: 8px 0 5px;
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 800;
+}
+
+#analysis .analysis-kpi-foot {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#analysis .analysis-change {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 4px 7px;
+  border-radius: 30px;
+  background: var(--panel-2);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#analysis .analysis-change.positive { color: var(--an-green); }
+#analysis .analysis-change.negative { color: var(--an-red); }
+#analysis .analysis-change.neutral { color: var(--muted); }
+
+/* Վերլուծության քարտերը՝ հաջորդաբար, մեկ սյունակով */
+#analysis .analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* Քարտերը հայտնվում են մեղմ անիմացիայով */
+#analysis .analysis-card {
+  animation: analysisRise .55s ease both;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+#analysis .analysis-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--an-gold);
+  box-shadow: 0 18px 38px rgba(24, 54, 34, .13);
+}
+
+@keyframes analysisRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Փոքր էկրաններին էլ պահում ենք մեկ սյունակը */
+@media (max-width: 650px) {
+  #analysis .analysis-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+}
+
+/* Հարգում ենք օգտատիրոջ՝ շարժումը նվազեցնելու կարգավորումը */
+@media (prefers-reduced-motion: reduce) {
+  #analysis .analysis-card {
+    animation: none;
+    transition: none;
+  }
+
+  #analysis .analysis-card:hover {
+    transform: none;
+  }
+}
+
+#analysis .analysis-card {
+  min-width: 0;
+  padding: clamp(15px, 2.2vw, 21px);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+#analysis .analysis-card-wide {
+  grid-column: 1 / -1;
+}
+
+#analysis .analysis-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 13px;
+}
+
+#analysis .analysis-card-head h3 {
+  margin: 5px 0;
+  font-size: 16px;
+}
+
+#analysis .analysis-card-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+#analysis .chart-select-wrap {
+  flex: 0 0 170px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+#analysis .analysis-chart {
+  position: relative;
+  width: 100%;
+  height: 245px;
+}
+
+#analysis .analysis-chart.chart-large {
+  height: 320px;
+}
+
+#analysis .analysis-chart.chart-donut {
+  height: 220px;
+}
+
+#analysis .analysis-chart canvas {
+  width: 100%;
+  height: 100%;
+}
+
+#analysis .analysis-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-height: 22px;
+  margin-top: 8px;
+}
+
+#analysis .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+#analysis .legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+#analysis .chart-caption {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+#analysis .analysis-badge {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border-radius: 30px;
+  background: var(--panel-2);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#analysis .insight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#analysis .insight-item {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+#analysis .insight-item strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+#analysis .insight-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+#analysis .dupont-result {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--panel-2);
+}
+
+#analysis .dupont-result span,
+#analysis .dupont-result strong {
+  display: block;
+}
+
+#analysis .dupont-result span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+#analysis .dupont-result strong {
+  margin-top: 4px;
+  color: var(--an-green);
+  font-size: 27px;
+}
+
+#analysis .dupont-equation {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+#analysis .dupont-bars {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+#analysis .dupont-row {
+  display: grid;
+  grid-template-columns: 145px minmax(50px, 1fr) 72px;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+}
+
+#analysis .dupont-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+#analysis .dupont-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--an-green);
+}
+
+#analysis .dupont-value {
+  color: var(--muted);
+  text-align: right;
+}
+
+#analysis .analysis-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+#analysis .analysis-table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+}
+
+#analysis .analysis-table th,
+#analysis .analysis-table td {
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+#analysis .analysis-table th:first-child,
+#analysis .analysis-table td:first-child {
+  text-align: left;
+}
+
+#analysis .analysis-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-2);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+#analysis .analysis-table tr:last-child td {
+  border-bottom: 0;
+}
+
+#analysis .analysis-table tr.selected-year td {
+  background: rgba(22,132,91,.09);
+  font-weight: 700;
+}
+
+#analysis .analysis-table button {
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#analysis .analysis-method {
+  margin-top: 15px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+#analysis .analysis-method summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#analysis .analysis-method-content {
+  padding-top: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+#analysis .analysis-method-content p {
+  margin: 7px 0;
+}
+
+#analysis .analysis-method-content strong {
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  #analysis .analysis-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #analysis .insight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  #analysis .analysis-hero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  #analysis .analysis-year-box {
+    flex-basis: auto;
+  }
+
+  #analysis .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #analysis .analysis-card-wide {
+    grid-column: auto;
+  }
+
+  #analysis .analysis-card-head {
+    flex-direction: column;
+  }
+
+  #analysis .chart-select-wrap {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  #analysis .analysis-chart.chart-large {
+    height: 260px;
+  }
+
+  #analysis .insight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #analysis .dupont-row {
+    grid-template-columns: 112px minmax(35px, 1fr) 60px;
+  }
+}
+
+@media (max-width: 400px) {
+  #analysis .analysis-kpis {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #analysis .analysis-kpi {
+    padding: 12px;
+  }
+
+  #analysis .analysis-kpi-value {
+    font-size: 20px;
+  }
+
+  #analysis .analysis-chart {
+    height: 215px;
+  }
+
+  #analysis .analysis-chart.chart-large {
+    height: 230px;
+  }
+
+  #analysis .dupont-row {
+    grid-template-columns: 95px minmax(30px, 1fr) 55px;
+    gap: 6px;
+    font-size: 9px;
+  }
+}
+
+
+#analysis {
+  --an-green: #087443;
+  --an-green-dark: #06452f;
+  --an-gold: #c99b49;
+  --an-red: #bd4a4a;
+  --an-blue: #4c78bd;
+  --an-purple: #8870c7;
+  --an-orange: #d28242;
+}
+
+#analysis .analysis-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: clamp(22px, 4vw, 40px);
+  border: 1px solid rgba(209,170,103,.35);
+  border-radius: 22px;
+  color: white;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(232,204,145,.22), transparent 18rem),
+    linear-gradient(125deg, #063d25, #126642 68%, #98763c);
+  box-shadow: var(--shadow);
+}
+
+#analysis .analysis-kicker,
+#analysis .analysis-overline {
+  display: inline-block;
+  color: var(--an-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+#analysis .analysis-kicker { color: #f0d89f; }
+
+#analysis .analysis-hero h2 {
+  margin: 12px 0 9px;
+  color: #fff;
+  font-size: clamp(25px, 4vw, 38px);
+}
+
+#analysis .analysis-hero p {
+  max-width: 780px;
+  margin: 0;
+  color: rgba(255,255,255,.84);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+#analysis .analysis-year-box {
+  flex: 0 0 185px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.27);
+  border-radius: 14px;
+  background: rgba(0,0,0,.16);
+}
+
+#analysis .analysis-year-box label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#analysis #yearSelect,
+#analysis .analysis-control select,
+#analysis .analysis-control input {
+  width: 100%;
+  min-height: 39px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#analysis .analysis-year-box select { border-color: rgba(255,255,255,.4); }
+
+#analysis .analysis-note,
+#analysis .analysis-warning {
+  margin: 14px 0;
+  padding: 13px 16px;
+  border-left: 4px solid var(--an-gold);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+#analysis .analysis-note strong,
+#analysis .analysis-warning strong { color: var(--text); }
+
+#analysis .analysis-warning {
+  border-left-color: var(--an-red);
+  background: color-mix(in srgb, var(--panel) 92%, var(--an-red) 8%);
+}
+
+#analysis .analysis-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+#analysis .analysis-control {
+  flex: 1 1 170px;
+  min-width: 145px;
+}
+
+#analysis .analysis-control label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#analysis .analysis-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+#analysis .analysis-action-btn {
+  min-height: 39px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#analysis .analysis-action-btn:hover {
+  border-color: var(--an-green);
+  color: var(--an-green);
+}
+
+#analysis .analysis-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+#analysis .analysis-kpi {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+#analysis .analysis-kpi-label {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#analysis .analysis-kpi-value {
+  margin: 8px 0 5px;
+  font-size: clamp(19px, 2.3vw, 27px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+#analysis .analysis-kpi-foot {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+#analysis .analysis-change {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 4px 7px;
+  border-radius: 30px;
+  background: var(--panel-2);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#analysis .analysis-change.positive { color: var(--an-green); }
+#analysis .analysis-change.negative { color: var(--an-red); }
+#analysis .analysis-change.neutral { color: var(--muted); }
+
+#analysis .analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#analysis .analysis-card {
+  min-width: 0;
+  padding: clamp(15px, 2.2vw, 21px);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+#analysis .analysis-card-wide { grid-column: 1 / -1; }
+
+#analysis .analysis-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 13px;
+}
+
+#analysis .analysis-card-head h3 {
+  margin: 5px 0;
+  font-size: 16px;
+}
+
+#analysis .analysis-card-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+#analysis .analysis-select {
+  flex: 0 0 180px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+#analysis .analysis-select label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+#analysis .analysis-chart {
+  position: relative;
+  width: 100%;
+  height: 250px;
+}
+
+#analysis .analysis-chart.large { height: 315px; }
+#analysis .analysis-chart.donut { height: 230px; }
+
+#analysis .analysis-chart canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#analysis .analysis-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-height: 20px;
+  margin-top: 8px;
+}
+
+#analysis .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+#analysis .legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+#analysis .chart-caption {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+#analysis .analysis-badge {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border-radius: 30px;
+  background: var(--panel-2);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#analysis .insight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#analysis .insight-item {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+#analysis .insight-item strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+#analysis .insight-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+#analysis .risk-list { display: grid; gap: 10px; }
+
+#analysis .risk-row {
+  display: grid;
+  grid-template-columns: minmax(115px, 1fr) minmax(80px, 1.4fr) 72px;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+
+#analysis .risk-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--panel-2);
+}
+
+#analysis .risk-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--an-gold);
+}
+
+#analysis .risk-fill.high { background: var(--an-red); }
+#analysis .risk-fill.medium { background: var(--an-orange); }
+#analysis .risk-fill.low { background: var(--an-green); }
+
+#analysis .dupont-result {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--panel-2);
+}
+
+#analysis .dupont-result span,
+#analysis .dupont-result strong { display: block; }
+
+#analysis .dupont-result span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+#analysis .dupont-result strong {
+  margin-top: 4px;
+  color: var(--an-green);
+  font-size: 27px;
+}
+
+#analysis .dupont-equation {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+#analysis .dupont-bars { display: grid; gap: 12px; margin-top: 15px; }
+
+#analysis .dupont-row {
+  display: grid;
+  grid-template-columns: 142px minmax(50px, 1fr) 70px;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+}
+
+#analysis .dupont-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+#analysis .dupont-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--an-green);
+}
+
+#analysis .dupont-value { color: var(--muted); text-align: right; }
+
+#analysis .analysis-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+#analysis .analysis-table {
+  width: 100%;
+  min-width: 970px;
+  border-collapse: collapse;
+}
+
+#analysis .analysis-table th,
+#analysis .analysis-table td {
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+#analysis .analysis-table th:first-child,
+#analysis .analysis-table td:first-child { text-align: left; }
+
+#analysis .analysis-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-2);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+#analysis .analysis-table tr:last-child td { border-bottom: 0; }
+
+#analysis .analysis-table tr.selected-year td {
+  background: rgba(22,132,91,.09);
+  font-weight: 700;
+}
+
+#analysis .analysis-table button {
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#analysis .scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+#analysis .scenario-card {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+#analysis .scenario-card h4 { margin: 0 0 6px; font-size: 13px; }
+#analysis .scenario-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+#analysis .scenario-card.base { border-top: 3px solid var(--an-green); }
+#analysis .scenario-card.cautious { border-top: 3px solid var(--an-gold); }
+#analysis .scenario-card.upside { border-top: 3px solid var(--an-blue); }
+
+#analysis details.analysis-method {
+  margin-top: 15px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+#analysis details.analysis-method summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#analysis .analysis-method-content {
+  padding-top: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+#analysis .analysis-method-content p { margin: 7px 0; }
+#analysis .analysis-method-content strong { color: var(--text); }
+
+@media (max-width: 900px) {
+  #analysis .analysis-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #analysis .insight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 650px) {
+  #analysis .analysis-hero { align-items: stretch; flex-direction: column; }
+  #analysis .analysis-year-box { flex-basis: auto; }
+  #analysis .analysis-grid { grid-template-columns: 1fr; }
+  #analysis .analysis-card-wide { grid-column: auto; }
+  #analysis .analysis-card-head { flex-direction: column; }
+  #analysis .analysis-select { width: 100%; flex-basis: auto; }
+  #analysis .analysis-chart.large { height: 260px; }
+  #analysis .insight-grid,
+  #analysis .scenario-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 400px) {
+  #analysis .analysis-kpis { gap: 8px; }
+  #analysis .analysis-kpi { padding: 11px; }
+  #analysis .analysis-kpi-value { font-size: 19px; }
+  #analysis .analysis-chart { height: 215px; }
+  #analysis .analysis-chart.large { height: 230px; }
+  #analysis .dupont-row { grid-template-columns: 95px minmax(30px,1fr) 55px; gap: 6px; font-size: 9px; }
+}
+
+/* Վերլուծության բացվող մեկնաբանություններ */
+#analysis .analysis-explainer {
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel-2);
+}
+
+#analysis .analysis-explainer summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  list-style: none;
+}
+
+#analysis .analysis-explainer summary::-webkit-details-marker {
+  display: none;
+}
+
+#analysis .analysis-explainer summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--blue);
+  font-size: 17px;
+}
+
+#analysis .analysis-explainer[open] summary::after {
+  content: "−";
+}
+
+#analysis .analysis-explainer-content {
+  padding: 0 15px 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  animation: appear .2s ease;
+}
+
+#analysis .analysis-explainer-content p {
+  margin: 8px 0;
+}
+
+#analysis .analysis-explainer-content strong {
+  color: var(--text);
+}
+
+#analysis .analysis-explainer-content ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+#analysis .analysis-explainer-content li {
+  margin: 5px 0;
+}
+
+#analysis .analysis-explainer-content .conclusion {
+  margin-top: 12px;
+  padding: 12px;
+  border-left: 3px solid var(--an-gold);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+#analysis .analysis-insight-banner {
+  margin: 15px 0;
+  padding: 18px;
+  border: 1px solid rgba(209,170,103,.45);
+  border-radius: 16px;
+  background:
+    linear-gradient(125deg, rgba(8,116,67,.09), rgba(201,155,73,.11)),
+    var(--panel);
+}
+
+#analysis .analysis-insight-banner h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+#analysis .analysis-insight-banner p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+#analysis .analysis-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 25px 0 12px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#analysis .analysis-section-label span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--blue);
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  #analysis .analysis-explainer summary {
+    align-items: flex-start;
+    font-size: 11px;
+  }
+}
+/* Ակադեմիական ֆինանսական վերլուծության ընթեռնելիություն */
+#analysis .analysis-note {
+  border-left-color: #9c7434;
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+#analysis .analysis-card-head p,
+#analysis .chart-caption,
+#analysis .insight-item p,
+#analysis .analysis-method-content {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+#analysis .insight-item {
+  border-left: 3px solid var(--an-gold);
+}
+
+#analysis .analysis-warning {
+  line-height: 1.85;
+  font-size: 12px;
+}
+
+#analysis .analysis-table th,
+#analysis .analysis-table td {
+  font-size: 11px;
+}
+
+#analysis .analysis-note {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+#analysis .analysis-note strong { color: var(--text); }
+
+#analysis .analysis-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+#analysis .analysis-controls select {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#analysis .analysis-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+#analysis .analysis-kpi,
+#analysis .analysis-card {
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+#analysis .analysis-kpi-label { color: var(--muted); font-size: 12px; }
+#analysis .analysis-kpi-value { margin: 8px 0; font-size: 25px; font-weight: 800; }
+#analysis .analysis-kpi-note,
+#analysis .analysis-caption {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+#analysis .analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#analysis .analysis-card-wide { grid-column: 1 / -1; }
+#analysis .analysis-chart { height: 260px; margin-top: 12px; }
+#analysis .analysis-chart canvas { width: 100%; height: 100%; }
+#analysis .analysis-caption { margin: 10px 0 0; }
+#analysis .analysis-comment {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+#analysis .analysis-conclusions {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+#analysis .analysis-table-wrap { overflow: auto; }
+#analysis .analysis-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+}
+#analysis .analysis-table th,
+#analysis .analysis-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+  font-size: 11px;
+}
+#analysis .analysis-table th:first-child,
+#analysis .analysis-table td:first-child { text-align: left; }
+#analysis .analysis-table th {
+  position: sticky;
+  top: 0;
+  background: var(--panel-2);
+}
+#analysis .analysis-table tr.selected td {
+  background: rgba(22,132,91,.10);
+  font-weight: 700;
+}
+@media (max-width: 850px) {
+  #analysis .analysis-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  #analysis .analysis-grid { grid-template-columns: 1fr; }
+  #analysis .analysis-card-wide { grid-column: auto; }
+}
+@media (max-width: 420px) {
+  #analysis .analysis-kpi { padding: 12px; }
+  #analysis .analysis-kpi-value { font-size: 20px; }
+  #analysis .analysis-chart { height: 225px; }
+}
+
+#analysis .vulnerability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+#analysis .vulnerability-item {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+#analysis .vulnerability-item.high { border-left-color: #bd4a4a; }
+#analysis .vulnerability-item.medium { border-left-color: #d28242; }
+#analysis .vulnerability-item.low { border-left-color: #087443; }
+#analysis .vulnerability-item strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text);
+}
+#analysis .vulnerability-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+#analysis .scenario-title { margin-top: 22px; }
+#analysis .scenario-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+#analysis .scenario-controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#analysis .scenario-controls input {
+  width: 76px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+}
+#analysis .stress-result {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.8;
+}
+#analysis .stress-result strong { color: var(--text); }
+@media (max-width: 650px) {
+  #analysis .vulnerability-grid { grid-template-columns: 1fr; }
+}
+
+.chart-point-tooltip {
+  position: fixed;
+  z-index: 9999;
+  display: none;
+  max-width: 260px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+.chart-point-tooltip strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--blue);
+}
+
+.analysis-chart canvas {
+  cursor: crosshair;
+}
+
+/* Գրաֆիկի մեկնաբանության բացվող կոճակ */
+.chart-comment {
+  margin-top: 10px;
+}
+
+.chart-comment summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.chart-comment summary::-webkit-details-marker {
+  display: none;
+}
+
+.chart-comment summary::before {
+  content: "+";
+  font-size: 14px;
+  line-height: 1;
+}
+
+.chart-comment[open] summary::before {
+  content: "−";
+}
+
+.chart-comment p {
+  margin: 9px 0 0;
+  padding: 11px 13px;
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Ընդհանուր եզրակացությունների ինտերակտիվ քարտեր */
+.conclusions {
+  margin-top: 28px;
+}
+
+.conclusions-heading {
+  margin-bottom: 16px;
+}
+
+.conclusions-heading > span {
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.conclusions-heading h2 {
+  margin: 7px 0;
+}
+
+.conclusions-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Վերևի 5 ցուցանիշային քարտերը */
+.conclusion-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.conclusion-kpi {
+  min-width: 0;
+  min-height: 132px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 15px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.conclusion-kpi.attention {
+  border-top-color: var(--gold);
+}
+
+.conclusion-kpi span,
+.conclusion-kpi strong,
+.conclusion-kpi small {
+  display: block;
+}
+
+.conclusion-kpi span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.conclusion-kpi strong {
+  margin: 8px 0 5px;
+  font-size: clamp(20px, 2vw, 27px);
+}
+
+.conclusion-kpi small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Ներքևի 5 բացվող քարտերը */
+.conclusion-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.conclusion-card {
+  min-width: 0;
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 15px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.conclusion-card.attention {
+  border-top-color: var(--gold);
+}
+
+.conclusion-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 35px rgba(24, 54, 34, .12);
+}
+
+.conclusion-card summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 130px;
+  padding: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.conclusion-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.conclusion-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.conclusion-card.attention .conclusion-icon {
+  color: var(--gold);
+}
+
+.conclusion-card summary strong,
+.conclusion-card summary small {
+  display: block;
+}
+
+.conclusion-card summary strong {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.conclusion-card summary small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.conclusion-arrow {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--blue);
+  font-size: 16px;
+}
+
+.conclusion-card[open] .conclusion-arrow {
+  transform: rotate(45deg);
+}
+
+.conclusion-card > p {
+  margin: 0;
+  padding: 0 14px 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* Բացված քարտը երկու սյունակով՝ տեքստը կարդալու համար */
+
+
+@media (max-width: 1050px) {
+  .conclusion-kpis,
+  .conclusion-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .conclusion-kpis,
+  .conclusion-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .conclusion-card[open] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .conclusion-kpis,
+  .conclusion-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .conclusion-card[open] {
+    grid-column: auto;
+  }
+
+  .conclusion-card summary {
+    min-height: 95px;
+  }
+}
+
+/* Խոցելիության ազդակներ և սթրես-սցենար */
+#analysis .stress-panel {
+  overflow: hidden;
+}
+
+#analysis .stress-heading {
+  margin: -2px 0 22px;
+  padding: 22px;
+  border: 1px solid rgba(201, 155, 73, .3);
+  border-radius: 15px;
+  background:
+    linear-gradient(120deg, rgba(8,116,67,.08), rgba(201,155,73,.10)),
+    var(--panel);
+}
+
+#analysis .stress-eyebrow {
+  color: var(--an-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+#analysis .stress-heading h3 {
+  margin: 8px 0;
+  font-size: clamp(19px, 2.5vw, 25px);
+}
+
+#analysis .stress-heading p,
+#analysis .stress-section-heading p,
+#analysis .stress-result-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#analysis .stress-section {
+  margin-top: 19px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--panel);
+}
+
+#analysis .stress-section-heading,
+#analysis .stress-result-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+#analysis .stress-step,
+#analysis .stress-result-heading > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--an-green);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+#analysis .stress-section-heading h4,
+#analysis .stress-result-heading h4 {
+  margin: 1px 0 5px;
+  font-size: 15px;
+}
+
+#analysis .vulnerability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+#analysis .vulnerability-grid:empty {
+  display: none;
+}
+
+#analysis .vulnerability-item {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--an-gold);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+#analysis .vulnerability-item strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+#analysis .vulnerability-item p,
+#analysis .vulnerability-item span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+#analysis .stress-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 17px 0 21px;
+}
+
+#analysis .stress-input {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+#analysis .stress-input-number {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--an-green);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#analysis .stress-input-copy strong,
+#analysis .stress-input-copy small {
+  display: block;
+}
+
+#analysis .stress-input-copy strong {
+  font-size: 12px;
+}
+
+#analysis .stress-input-copy small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#analysis .stress-input-field {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+#analysis .stress-input-field input {
+  width: 88px;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+}
+
+#analysis .stress-input-field input:focus {
+  outline: 2px solid rgba(8,116,67,.25);
+  border-color: var(--an-green);
+}
+
+#analysis .stress-input-field b {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#analysis .stress-result-heading {
+  margin: 12px 0;
+}
+
+#analysis .stress-result {
+  min-height: 60px;
+  padding: 16px;
+  border: 1px solid rgba(8,116,67,.22);
+  border-radius: 13px;
+  background: linear-gradient(120deg, rgba(8,116,67,.07), var(--panel));
+}
+
+#analysis .stress-result:empty::before {
+  content: "Մուտքագրեք ենթադրությունները՝ սցենարի արդյունքը տեսնելու համար։";
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#analysis .stress-result h4,
+#analysis .stress-result strong {
+  color: var(--text);
+}
+
+#analysis .stress-result p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#analysis .stress-result .stress-result-value {
+  display: block;
+  margin: 5px 0;
+  color: var(--an-green);
+  font-size: clamp(22px, 3vw, 31px);
+  font-weight: 800;
+}
+
+#analysis .stress-method {
+  margin-top: 13px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+
+#analysis .stress-method summary {
+  color: var(--text);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#analysis .stress-method-content {
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+#analysis .stress-method-content p {
+  margin: 7px 0;
+}
+
+#analysis .stress-method-content .stress-caveat {
+  padding: 10px 12px;
+  border-left: 3px solid var(--an-gold);
+  border-radius: 7px;
+  background: var(--panel);
+}
+
+@media (max-width: 700px) {
+  #analysis .vulnerability-grid,
+  #analysis .stress-controls {
+    grid-template-columns: 1fr;
+  }
+
+  #analysis .stress-section {
+    padding: 14px;
+  }
+
+  #analysis .stress-heading {
+    padding: 17px;
+  }
+}
+
+/* Սեղմվող քարտեր՝ տվյալների որակի նշումների համար */
+#analysis .data-quality-panel {
+  overflow: hidden;
+}
+
+#analysis .dq-heading {
+  margin-bottom: 17px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background:
+    linear-gradient(120deg, rgba(8,116,67,.07), rgba(201,155,73,.08)),
+    var(--panel);
+}
+
+#analysis .dq-eyebrow {
+  color: var(--an-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+#analysis .dq-heading h3 {
+  margin: 8px 0 6px;
+  font-size: clamp(18px, 2.4vw, 24px);
+}
+
+#analysis .dq-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#analysis .dq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#analysis details.dq-card {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--an-gold);
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+#analysis details.dq-card-warning {
+  border-left-color: var(--an-orange);
+}
+
+#analysis details.dq-card-info {
+  border-left-color: var(--an-blue);
+}
+
+#analysis details.dq-card-neutral {
+  border-left-color: var(--an-green);
+}
+
+#analysis .dq-card summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#analysis .dq-card summary::-webkit-details-marker {
+  display: none;
+}
+
+#analysis .dq-card summary:focus-visible {
+  outline: 2px solid var(--an-green);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+#analysis .dq-number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--an-green);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#analysis .dq-summary-text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+#analysis .dq-label {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+#analysis .dq-summary-text strong {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#analysis .dq-teaser {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#analysis .dq-toggle {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  color: var(--blue);
+}
+
+#analysis .dq-toggle::before {
+  content: "+";
+  font-size: 17px;
+  line-height: 1;
+}
+
+#analysis .dq-card[open] .dq-toggle::before {
+  content: "−";
+}
+
+#analysis .dq-details {
+  padding: 0 16px 16px 62px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  animation: appear .2s ease;
+}
+
+#analysis .dq-details p {
+  margin: 0 0 9px;
+}
+
+#analysis .dq-details p:last-child {
+  margin-bottom: 0;
+}
+
+#analysis .dq-details strong {
+  color: var(--text);
+}
+
+#analysis .dq-action {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--panel-2);
+}
+
+@media (max-width: 650px) {
+  #analysis .dq-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #analysis .dq-heading {
+    padding: 16px;
+  }
+
+  #analysis .dq-card summary {
+    padding: 14px;
+  }
+
+  #analysis .dq-details {
+    padding: 0 14px 14px;
+  }
+}
+
+/* Ընդհանուր եզրակացություններ՝ էջի լայնքին համապատասխան */
+#analysis .conclusions {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 28px 0 0;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--an-green);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+#analysis .conclusions-heading {
+  margin-bottom: 20px;
+}
+
+#analysis .conclusions-heading > span {
+  color: var(--an-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+#analysis .conclusions-heading h2 {
+  margin: 8px 0;
+  font-size: clamp(23px, 3vw, 32px);
+}
+
+#analysis .conclusions-heading p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* KPI քարտեր՝ ամբողջ հասանելի լայնքով */
+#analysis .conclusion-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+#analysis .conclusion-kpi {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--an-green);
+  border-radius: 14px;
+  background: var(--panel-2);
+}
+
+#analysis .conclusion-kpi.attention {
+  border-top-color: var(--an-gold);
+}
+
+#analysis .conclusion-kpi span,
+#analysis .conclusion-kpi small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+#analysis .conclusion-kpi strong {
+  display: block;
+  margin: 8px 0 5px;
+  color: var(--text);
+  font-size: clamp(21px, 2.2vw, 29px);
+  line-height: 1.15;
+}
+
+/* Բացվող եզրակացությունների քարտեր */
+#analysis .conclusion-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+#analysis .conclusion-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+#analysis .conclusion-card summary {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 11px;
+  min-height: 82px;
+  padding: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#analysis .conclusion-card summary::-webkit-details-marker {
+  display: none;
+}
+
+#analysis .conclusion-card summary:focus-visible {
+  outline: 2px solid var(--an-green);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+#analysis .conclusion-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--an-green);
+  font-weight: 800;
+}
+
+#analysis .conclusion-card.attention .conclusion-icon {
+  color: var(--an-gold);
+}
+
+#analysis .conclusion-card summary strong,
+#analysis .conclusion-card summary small {
+  display: block;
+}
+
+#analysis .conclusion-card summary strong {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#analysis .conclusion-card summary small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#analysis .conclusion-arrow {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  color: var(--blue);
+  font-size: 15px;
+}
+
+#analysis .conclusion-card[open] .conclusion-arrow {
+  font-size: 0;
+}
+
+#analysis .conclusion-card[open] .conclusion-arrow::before {
+  content: "−";
+  font-size: 17px;
+}
+
+#analysis .conclusion-card > p {
+  margin: 0;
+  padding: 0 15px 15px 61px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+@media (max-width: 1000px) {
+  #analysis .conclusion-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  #analysis .conclusions {
+    padding: 16px;
+  }
+
+  #analysis .conclusion-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  #analysis .conclusion-kpi {
+    padding: 12px;
+  }
+
+  #analysis .conclusion-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Եզրակացությունների քարտեր՝ քառակուսի դասավորությամբ */
+#analysis .conclusion-card {
+  min-width: 0;
+  align-self: start;
+}
+
+/* Բացելիս քարտը մնում է իր սյունակում, տեքստը բացվում է ներքև */
+#analysis .conclusion-card[open] {
+  grid-column: auto;
+}
+
+/* Միջին էկրաններ՝ 3 սյունակ */
+@media (max-width: 1000px) {
+  #analysis .conclusion-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Հեռախոս՝ 2 սյունակ */
+@media (max-width: 650px) {
+  #analysis .conclusion-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Շատ նեղ էկրան՝ 1 սյունակ */
+@media (max-width: 420px) {
+  #analysis .conclusion-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ցուցանիշների բառարան */
+#dictionary .dictionary-controls {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+#dictionary .dictionary-search {
+  flex: 1;
+}
+
+#dictionary .dictionary-controls input,
+#dictionary .dictionary-controls select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#dictionary .dictionary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  align-items: start;
+}
+
+#dictionary .dictionary-card {
+  min-width: 0;
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 15px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#dictionary .dictionary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 35px rgba(24, 54, 34, .12);
+}
+
+#dictionary .dictionary-card summary {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 25px;
+  align-items: center;
+  gap: 10px;
+  min-height: 112px;
+  padding: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#dictionary .dictionary-card summary::-webkit-details-marker {
+  display: none;
+}
+
+#dictionary .dictionary-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#dictionary .dictionary-title {
+  min-width: 0;
+}
+
+#dictionary .dictionary-title strong,
+#dictionary .dictionary-title small {
+  display: block;
+}
+
+#dictionary .dictionary-title strong {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#dictionary .dictionary-title small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#dictionary .dictionary-toggle {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  color: var(--blue);
+}
+
+#dictionary .dictionary-toggle::before {
+  content: "+";
+  font-size: 17px;
+  line-height: 1;
+}
+
+#dictionary .dictionary-card[open] .dictionary-toggle::before {
+  content: "−";
+}
+
+#dictionary .dictionary-content {
+  padding: 0 14px 15px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+  animation: appear .2s ease;
+}
+
+#dictionary .dictionary-content p {
+  margin: 10px 0 0;
+}
+
+#dictionary .dictionary-content strong {
+  color: var(--text);
+}
+
+#dictionary .dictionary-formula {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--blue);
+  font: 11px/1.6 "Courier New", monospace;
+  overflow-wrap: anywhere;
+}
+
+#dictionary .dictionary-empty {
+  padding: 15px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 1050px) {
+  #dictionary .dictionary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  #dictionary .dictionary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #dictionary .dictionary-controls {
+    flex-direction: column;
+  }
+
+  #dictionary .dictionary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Բառարանի քարտերը՝ մեկական, ամբողջ լայնքով */
+#dictionary .dictionary-grid {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+#dictionary .dictionary-card summary {
+  min-height: 110px;
+  padding: 22px 26px;
+  grid-template-columns: 48px minmax(0, 1fr) 32px;
+  gap: 16px;
+}
+
+#dictionary .dictionary-icon {
+  width: 44px;
+  height: 44px;
+  font-size: 12px;
+}
+
+#dictionary .dictionary-title strong {
+  font-size: 16px;
+}
+
+#dictionary .dictionary-title small {
+  font-size: 13px;
+}
+
+#dictionary .dictionary-toggle {
+  width: 32px;
+  height: 32px;
+}
+
+#dictionary .dictionary-content {
+  padding: 4px 26px 22px 90px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+#dictionary .dictionary-formula {
+  font-size: 13px;
+  padding: 12px 14px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside>
+    <div class="brand">
+      <strong>«Երևանի գարեջուր» ՓԲԸ</strong>
+      <span>Ֆինանսական կայունության ուսումնասիրություն</span>
+    </div>
+
+    <nav aria-label="Հիմնական բաժիններ">
+      <button class="nav-btn active" type="button" data-page="home">Գլխավոր</button>
+      <button class="nav-btn" type="button" data-page="company">Ընկերության մասին</button>
+      <button class="nav-btn" type="button" data-page="analysis">Վերլուծություն</button>
+      <button class="nav-btn" type="button" data-page="dictionary">Ցուցանիշների բառարան</button>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="eyebrow" id="crumb">Գլխավոր / Ներկայացում</div>
+      <div class="tools">
+        <button class="tool-btn" id="themeBtn" type="button" aria-pressed="false">☾ Մութ ռեժիմ</button>
+        <button class="tool-btn" id="fullBtn" type="button">⛶ Լիաէկրան</button>
+      </div>
+    </div>
+
+    <section class="page active" id="home">
+      <div class="hero">
+        <div class="hero-video" aria-hidden="true">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/oCWL5Jnl0fw?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=oCWL5Jnl0fw&amp;controls=0&amp;rel=0&amp;playsinline=1"
+            title="«Երևանի գարեջուր» ընկերության տեսանյութ"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="hero-content">
+          <div class="tag">Ֆինանսական վերլուծություն · 2019–2025</div>
+
+          <h1>
+            «Երևանի գարեջուր» ՓԲԸ-ի
+            <span>ֆինանսական կայունության ուսումնասիրություն</span>
+          </h1>
+
+          <p class="hero-description">
+            Ֆինանսական վիճակի, գործունեության արդյունքների և հիմնական ռիսկերի
+            վերլուծություն՝ ներառյալ 2026–2028 թթ. զարգացման սցենարները։
+          </p>
+
+          <div class="hero-actions">
+            <button class="hero-btn primary" type="button" onclick="go('analysis')">Դիտել վերլուծությունը →</button>
+            <button class="hero-btn secondary" type="button" onclick="go('company')">Ընկերության մասին</button>
+          </div>
+
+          <div class="hero-authors">
+            <span class="author-icon" aria-hidden="true">🍻</span>
+            <span>
+              <small>Կատարողներ</small>
+              <strong>Սոֆյա Հարոյան և Հայկուհի Սարգսյան</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="hero-stat">
+            <span>Ուսումնասիրվող ժամանակահատված</span>
+            <strong>2019–2028</strong>
+            <small>Փաստացի տվյալներ և սցենարային կանխատեսումներ</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-intro">
+        <div>
+          <span class="home-kicker">Ուսումնասիրության շրջանակը</span>
+          <h2>Ընկերության ֆինանսական պատկերը՝ մեկ էջում</h2>
+        </div>
+        <p>Անցեք համապատասխան բաժին՝ տվյալներին և եզրակացություններին ծանոթանալու համար։</p>
+      </div>
+
+      <div class="home-cards">
+        <button class="home-card" type="button" onclick="go('company')">
+          <span class="home-card-icon">01</span>
+          <span class="home-card-title">Ընկերության մասին</span>
+          <span class="home-card-text">Պատմություն, հիմնադիրներ, արտահանում և ապրանքատեսակներ։</span>
+          <span class="home-card-link">Ծանոթանալ <b>→</b></span>
+        </button>
+
+        <button class="home-card" type="button" onclick="go('analysis')">
+          <span class="home-card-icon">02</span>
+          <span class="home-card-title">Ֆինանսական վերլուծություն</span>
+          <span class="home-card-text">Ցուցանիշների ներկայացման օրինակելի վահանակ։</span>
+          <span class="home-card-link">Դիտել վերլուծությունը <b>→</b></span>
+        </button>
+
+        <button class="home-card" type="button" onclick="go('dictionary')">
+          <span class="home-card-icon">03</span>
+          <span class="home-card-title">Ցուցանիշների բառարան</span>
+          <span class="home-card-text">Ֆինանսական տերմինների սահմանումներ և բանաձևեր։</span>
+          <span class="home-card-link">Բացել բառարանը <b>→</b></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="page" id="company">
+      <div class="co-cover">
+        <div class="co-cover-video">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/oCWL5Jnl0fw?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=oCWL5Jnl0fw&amp;controls=0&amp;rel=0&amp;playsinline=1"
+            title="«Երևանի գարեջուր» ՓԲԸ-ի ներկայացման տեսանյութ"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="co-cover-shade"></div>
+        <div class="co-cover-content">
+          <span class="co-label">«Երևանի գարեջուր» ՓԲԸ · 1952-ից</span>
+          <h1>Ընկերության պատմությունն ու գործունեությունը</h1>
+          <p>
+            Երևանում հիմնադրված արտադրական ձեռնարկություն, որի «Կիլիկիա» ապրանքանիշը
+            դարձել է հայկական գարեջրագործության ճանաչելի անուններից մեկը։
+          </p>
+        </div>
+      </div>
+
+      <section class="co-section">
+        <div class="co-heading">
+          <small>Ընկերության մասին</small>
+          <h2>Ավանդույթներ, որակ և շարունակական զարգացում</h2>
+        </div>
+
+        <div class="co-about-grid">
+          <div class="co-panel">
+            <p>
+              «Երևանի գարեջուր» ՓԲԸ-ն հիմնադրվել է 1952 թվականին։ 1997 թվականին
+              գործարանը դարձել է բաժնետիրական ընկերություն և ստեղծել «Կիլիկիա»
+              ապրանքանիշը։
+            </p>
+            <p>
+              Ընկերության կայքի համաձայն՝ արտադրատեսակների շարքում են գարեջուրը,
+              բնական հյութերն ու նեկտարները, զովացուցիչ ըմպելիքները, կոմպոտները,
+              մուրաբաները, ջեմերը, խաղողի տերևը և հանքային ջրերը։ Արտադրանքն
+              արտահանվում է ավելի քան 18 երկրներ։
+            </p>
+            <p>
+              Արտադրության արդիականացումը, մասնագետների աշխատանքը և որակի
+              վերահսկողությունը ընկերության զարգացման հիմնական ուղղություններից են։
+            </p>
+          </div>
+
+          <div class="co-panel">
+            <div class="co-facts">
+              <div class="co-fact">
+                <strong>1952</strong>
+                <span>Երևանի գարեջրի գործարանի հիմնադրում</span>
+              </div>
+              <div class="co-fact">
+                <strong>1997</strong>
+                <span>«Կիլիկիա» ապրանքանիշի ստեղծում</span>
+              </div>
+              <div class="co-fact">
+                <strong>12</strong>
+                <span>Գարեջրի տեսականի՝ ըստ ընկերության կայքի</span>
+              </div>
+              <div class="co-fact">
+                <strong>18+</strong>
+                <span>Արտահանման ուղղություններ՝ ըստ ընկերության կայքի</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="co-section">
+        <div class="co-heading">
+          <small>Ընկերության պատմությունը</small>
+          <h2>Հիմնադիրներ</h2>
+          <p>Ստորև ներկայացված տեղեկությունները հիմնված են «Kilikia html.docx» փաստաթղթում ներառված պատմության էջի վրա։</p>
+        </div>
+
+        <div class="co-founders">
+          <article class="co-founder">
+            <img
+              src="https://kilikia.am/storage/history%20page/founders/founder-1.webp"
+              alt="Աշոտ Գ. Բաղդասարյան"
+              loading="lazy">
+            <div class="co-founder-content">
+              <h3>Աշոտ Գ. Բաղդասարյան</h3>
+              <p class="co-role">Համահիմնադիր</p>
+              <p>
+                Պատմության էջում Աշոտ Գ. Բաղդասարյանը խոսում է «Կիլիկիա»
+                ապրանքանիշի զարգացման, արտադրանքի որակի բարելավման և երկարաժամկետ
+                արժեք ստեղծելու նպատակի մասին։
+              </p>
+            </div>
+          </article>
+
+          <article class="co-founder">
+            <img
+              src="https://kilikia.am/storage/history%20page/founders/founder-2.webp"
+              alt="Հակոբ Գ. Հակոբյան"
+              loading="lazy">
+            <div class="co-founder-content">
+              <h3>Հակոբ Գ. Հակոբյան</h3>
+              <p class="co-role">Համահիմնադիր</p>
+              <p>
+                Հակոբ Գ. Հակոբյանի ներկայացրած պատմության համաձայն՝ գործարանը
+                հիմնադրվել է 1952 թվականին։ Տարիների ընթացքում արդիականացվել են
+                սարքավորումները և ավելացվել արտադրական հզորությունները։
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="co-section">
+        <div class="co-heading">
+          <small>Պատմական ուղի</small>
+          <h2>Ընկերության ժամանակագիծը</h2>
+        </div>
+
+        <div class="co-timeline">
+          <article class="co-event">
+            <div class="co-year">1952–1997</div>
+            <p>Հիմնադրվեց Երևանի գարեջրի գործարանը։ 1997 թվականին գործարանը դարձավ բաժնետիրական ընկերություն և ստեղծվեց «Կիլիկիա» ապրանքանիշը։</p>
+          </article>
+          <article class="co-event">
+            <div class="co-year">1998</div>
+            <p>Հոկտեմբերի 15-ին «Կիլիկիա» գարեջրի առաջին արտահանումն ուղարկվեց ԱՄՆ։</p>
+          </article>
+          <article class="co-event">
+            <div class="co-year">2001</div>
+            <p>Ընկերությունում ներդրվեցին և հավաստագրվեցին ISO 9000 շարքի որակի կառավարման միջազգային ստանդարտները։</p>
+          </article>
+          <article class="co-event">
+            <div class="co-year">2002–2004</div>
+            <p>Տեսականին համալրվեց «Արևա» բնական հյութերով։ Ընկերության պատմության էջը նշում է նաև «Կիլիկիա»-ի առաջատար դիրքը ներքին շուկայում։</p>
+          </article>
+          <article class="co-event">
+            <div class="co-year">2008–2010</div>
+            <p>Սկսվեց օրգանական արտադրանքի թողարկումը՝ էջում նշված ԵՄ և ԱՄՆ ստանդարտներին համապատասխան։</p>
+          </article>
+          <article class="co-event">
+            <div class="co-year">2012</div>
+            <p>Ընկերության կայքի համաձայն՝ արտադրանքներն արժանացան մրցանակների «Համազգային վստահություն» մրցանակաբաշխության ժամանակ։</p>
+          </article>
+          <article class="co-event">
+            <div class="co-year">2021</div>
+            <p>Շուկային ներկայացվեց «Աքվավիտա» հանքային ջուրը։</p>
+          </article>
+          <article class="co-event">
+            <div class="co-year">2022</div>
+            <p>Ընկերությունը նշեց հիմնադրման 70-ամյակը։ Կայքում նշվում է արտադրության արդիականացման և ISO 22000:2018 ու ՎՎՀԿԿ սկզբունքներով որակի վերահսկման մասին։</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="co-section">
+        <div class="co-heading">
+          <small>Արտահանման աշխարհագրություն</small>
+          <h2>Արտադրանքի արտահանումը</h2>
+          <p>
+            Ընկերության պատմության էջում նշվում է, որ արտադրանքը ներկայացված է
+            ավելի քան 18 երկրներում։ Ստորև թվարկված են էջում պատկերված ուղղությունները։
+          </p>
+        </div>
+
+        <div class="co-export">
+          <div class="co-panel">
+            <p>
+              Մեծածախ պատվերների և պայմանների մասին ընկերությունը առաջարկում է
+              կապ հաստատել տվյալ երկրում գտնվող պաշտոնական ներկայացուցչի հետ։
+            </p>
+            <div class="co-export-countries">
+              <span class="co-country">🇺🇸 ԱՄՆ</span>
+              <span class="co-country">🇷🇺 Ռուսաստան</span>
+              <span class="co-country">🇨🇳 Չինաստան</span>
+              <span class="co-country">🇺🇦 Ուկրաինա</span>
+              <span class="co-country">🇳🇱 Նիդերլանդներ</span>
+              <span class="co-country">🇨🇿 Չեխիա</span>
+              <span class="co-country">🇬🇷 Հունաստան</span>
+              <span class="co-country">🇸🇬 Սինգապուր</span>
+              <span class="co-country">🇬🇪 Վրաստան</span>
+              <span class="co-country">🇫🇷 Ֆրանսիա</span>
+              <span class="co-country">🇨🇦 Կանադա</span>
+              <span class="co-country">🇦🇷 Արգենտինա</span>
+              <span class="co-country">🇧🇪 Բելգիա</span>
+              <span class="co-country">🇩🇪 Գերմանիա</span>
+              <span class="co-country">🇪🇸 Իսպանիա</span>
+            </div>
+          </div>
+
+          <div class="co-map-wrap">
+            <img
+              class="co-map"
+              src="https://kilikia.am/storage/history%20page/map-2_1%20copy.gif"
+              alt="«Երևանի գարեջուր» ՓԲԸ-ի արտահանման քարտեզ"
+              loading="lazy">
+          </div>
+        </div>
+      </section>
+
+      <section class="co-section">
+        <div class="co-heading">
+          <small>Արտադրանքի տեսականի</small>
+          <h2>Ընկերության ապրանքատեսակները</h2>
+          <p>Ընտրեք ապրանքատեսակի քարտը՝ ընկերության կայքի համապատասխան էջը բացելու համար։</p>
+        </div>
+
+        <div class="co-products">
+          <a class="co-product" href="https://kilikia.am/catalog/kilikia-beer" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/22.webp" alt="Կիլիկիա գարեջուր" loading="lazy"><span>Կիլիկիա գարեջուր</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/lemonade" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project333.webp" alt="Զովացուցիչ ըմպելիքներ" loading="lazy"><span>Զովացուցիչ ըմպելիքներ</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/juices-and-nectars" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project11.webp" alt="Հյութեր և նեկտարներ" loading="lazy"><span>Հյութեր և նեկտարներ</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/compotes" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project888.webp" alt="Կոմպոտներ" loading="lazy"><span>Կոմպոտներ</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/areva-juices" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project777.webp" alt="Արևա հյութեր" loading="lazy"><span>Արևա հյութեր</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/louzinian" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project444.webp" alt="Լուզինյան" loading="lazy"><span>Լուզինյան</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/aquavita" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project222.webp" alt="Աքվավիտա" loading="lazy"><span>Աքվավիտա</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/grape-leaf" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project555.webp" alt="Խաղողի տերև" loading="lazy"><span>Խաղողի տերև</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/jams-and-preserves" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project666.webp" alt="Մուրաբաներ և ջեմեր" loading="lazy"><span>Մուրաբաներ և ջեմեր</span>
+          </a>
+          <a class="co-product" href="https://kilikia.am/catalog/zil" target="_blank" rel="noopener noreferrer">
+            <img src="https://kilikia.am/storage/products/New%20Project999.webp" alt="Զիլ" loading="lazy"><span>Զիլ</span>
+          </a>
+        </div>
+
+        <div class="co-disclaimer">
+          Ընկերության պատմության և ապրանքատեսակների վերաբերյալ տեղեկությունները
+          վերցված են «Kilikia html.docx» փաստաթղթում ներկայացված կայքի էջից։
+          Արտաքին պատկերների հղումները կախված են սկզբնական կայքի հասանելիությունից։
+        </div>
+      </section>
+    </section>
+
+
+<section class="page" id="analysis">
+  <div class="section-head">
+    <div>
+      <h2>Ֆինանսական վերլուծություն</h2>
+      <p class="sub">«Երևանի գարեջուր» ՓԲԸ · 2019–2025 թթ․ փաստացի տվյալներ · գումարները՝ մլն դրամով</p>
+    </div>
+  </div>
+
+  <div class="analysis-note">
+    <strong>Մեթոդաբանություն.</strong> շահույթի մարժաները հաշվարկված են տարեկան հասույթի նկատմամբ։
+    ROA-ն և ROE-ն ներկայացված են տվյալաշարում նշված արժեքներով։ Դրանք կարող են տարբերվել
+    միջին ակտիվներով կամ միջին սեփական կապիտալով հաշվարկված գործակիցներից։
+  </div>
+
+  <div class="analysis-controls">
+    <label for="analysisYear">Ընտրել տարի</label>
+    <select id="analysisYear"></select>
+  </div>
+
+  <div class="analysis-kpis" id="analysisKpis"></div>
+
+  <div class="analysis-grid">
+    <article class="analysis-card">
+      <h3>Հասույթ և շահույթ</h3>
+      <p class="sub">Տարեկան ցուցանիշները՝ մլն դրամով</p>
+      <div class="analysis-chart"><canvas id="profitChart"></canvas></div>
+      <p class="analysis-caption" id="profitCaption"></p>
+      <details class="chart-comment">
+  <summary>Մեկնաբանել</summary>
+  <p>
+    2019–2025 թթ. ընթացքում ընկերության հասույթը (կանաչ գիծ) աճել է մոտ
+    5,774 մլն դրամից (2019 թ.) մինչև 9,922.5 մլն դրամ (2025 թ.)՝ 2020 թ.
+    փոքր անկումից հետո 2021–2022 թթ. արձանագրելով զգալի թռիչք և այնուհետև
+    պահպանելով մոտ 9,300–9,922 մլն դրամի միջակայքում կայուն բարձր մակարդակ,
+    մինչդեռ զուտ շահույթը (ոսկեգույն գիծ) տատանվել է 1,077.3 մլն դրամից
+    (2019 թ.) և 2022 թ. գագաթնակետից (2,023.3 մլն դրամ) հետո 2025 թ. հասել է
+    1,325.4 մլն դրամի։ Սա ցույց է տալիս, որ վերջին տարիներին հասույթի աճն
+    ավելի դանդաղ է փոխակերպվել զուտ շահույթի՝ ծախսերի կամ այլ հոդվածների
+    ազդեցությամբ։
+  </p>
+</details>
+    </article>
+
+    <article class="analysis-card">
+      <h3>Շահութաբերության մարժաներ</h3>
+      <p class="sub">Տոկոս՝ հասույթից</p>
+      <div class="analysis-chart"><canvas id="marginChartNew"></canvas></div>
+      <p class="analysis-caption" id="marginCaptionNew"></p>
+      <details class="chart-comment">
+  <summary>Մեկնաբանել</summary>
+  <p>
+    2019–2025 թթ. ընթացքում համախառն մարժան (վերին կանաչ գիծ) մնացել է
+    համեմատաբար կայուն՝ մոտ 33%–36% միջակայքում և 2025 թ. կազմել 33.2%,
+    մինչդեռ գործառնական մարժան (միջին ոսկեգույն գիծ) և զուտ մարժան
+    (ներքին կարմիր գիծ) 2022 թ. տեղային գագաթնակետերից հետո 2025 թ.
+    նվազել են՝ հասնելով համապատասխանաբար 16.1%-ի և 13.4%-ի։ Սա ցույց է տալիս,
+    որ համախառն մակարդակի պահպանման պայմաններում հասույթի ավելի փոքր մասն է
+    փոխակերպվել գործառնական և զուտ շահույթի՝ գործառնական ծախսերի կամ
+    ոչ գործառնական գործոնների ազդեցությամբ։
+  </p>
+</details>
+    </article>
+
+    <article class="analysis-card">
+      <h3>Իրացվելիություն</h3>
+      <p class="sub">Գործակիցներ՝ անգամներով</p>
+      <div class="analysis-chart"><canvas id="liquidityChartNew"></canvas></div>
+      <p class="analysis-caption" id="liquidityCaptionNew"></p>
+      <details class="chart-comment">
+  <summary>Մեկնաբանել</summary>
+  <p>
+    2019–2025 թթ. ընթացքում ընկերության ընթացիկ իրացվելիությունը (կանաչ գիծ)
+    և արագ իրացվելիությունը (ոսկեգույն գիծ) պահպանել են բարձր մակարդակ և
+    2021 ու 2023 թթ. ժամանակավոր նվազումներից հետո 2025 թ. հասել են
+    համապատասխանաբար 3.79× և 2.02× ցուցանիշների։ Միևնույն ժամանակ,
+    դրամական միջոցների գործակիցը (կապույտ գիծ) ողջ ժամանակահատվածում մնացել է
+    շատ ցածր՝ տատանվելով 0.0–0.2 միջակայքում և 2025 թ. կազմելով ընդամենը
+    0.052×։ Սա փաստում է, որ կարճաժամկետ պարտավորությունների ծածկման բարձր
+    ցուցանիշները հիմնականում ապահովվում են պաշարների ու դեբիտորական պարտքերի,
+    այլ ոչ թե անմիջական կանխիկ միջոցների հաշվին։
+  </p>
+</details>
+    </article>
+
+    <article class="analysis-card">
+      <h3>Գործառնական դրամական հոսք և զուտ շահույթ</h3>
+      <p class="sub">Մլն դրամով</p>
+      <div class="analysis-chart"><canvas id="cashProfitChart"></canvas></div>
+      <p class="analysis-caption" id="cashCaptionNew"></p>
+      <details class="chart-comment">
+  <summary>Մեկնաբանել</summary>
+  <p>
+    2019–2025 թթ. ընթացքում գործառնական դրամական հոսքը (կանաչ գիծ) և զուտ
+    շահույթը (ոսկեգույն գիծ) 2021–2022 թթ. ցուցաբերել են գրեթե համընթաց աճ՝
+    հասնելով գագաթնակետին 2022 թ.-ին (մոտ 1,900–2,000 մլն դրամի սահմաններում),
+    սակայն 2023 թ.-ից սկսած դրանց միջև առաջացել է զգալի խզում։ Մասնավորապես՝
+    2025 թ.-ին, չնայած զուտ շահույթը պահպանվել է մոտ 1,325 մլն դրամի մակարդակում,
+    գործառնական դրամական հոսքը կտրուկ նվազել է՝ կազմելով զուտ շահույթի
+    ընդամենը 9.0%-ը։ Սա վկայում է շահույթի՝ իրական կանխիկի վերածման
+    դժվարությունների մասին, հավանաբար՝ շրջանառու կապիտալում, օրինակ՝
+    դեբիտորական պարտքերում կամ պաշարներում միջոցների սառեցման հետևանքով։
+  </p>
+</details>
+    </article>
+
+    <article class="analysis-card analysis-card-wide">
+      <h3>Տարեկան հիմնական ցուցանիշները</h3>
+      <div class="analysis-table-wrap">
+        <table class="analysis-table">
+          <thead>
+            <tr>
+              <th>Տարի</th><th>Հասույթ</th><th>Համախառն շահույթ</th>
+              <th>EBIT</th><th>Զուտ շահույթ</th><th>Ընթացիկ գործակից</th>
+              <th>Արագ գործակից</th><th>ROE</th><th>Գործառնական հոսք</th>
+            </tr>
+          </thead>
+          <tbody id="analysisTableBodyNew"></tbody>
+        </table>
+      </div>
+      <p class="analysis-caption">Գումարները՝ մլն դրամով։ Գործակիցներն ու ROE-ն՝ տոկոսային կամ անգամային ձևով՝ ըստ սյունակի վերնագրի։</p>
+    </article>
+
+    <article class="analysis-card analysis-card-wide">
+      <h3 id="yearCommentTitle">Տարվա մեկնաբանություն</h3>
+      <div id="yearComment" class="analysis-comment"></div>
+    </article>
+
+    
+
+<article class="analysis-card analysis-card-wide stress-panel">
+  <div class="stress-heading">
+    <span class="stress-eyebrow">ՌԻՍԿԵՐ ԵՎ ԶԳԱՅՈՒՆՈՒԹՅՈՒՆ · 2025</span>
+    <h3>Խոցելիության ազդակներ և սթրես-սցենար</h3>
+    <p>
+      Նախ դիտարկեք առկա ֆինանսական ազդակները, ապա փոխեք ենթադրությունները՝
+      տեսնելու, թե պարզեցված սցենարում ինչպես կարող է փոխվել շահույթը։
+    </p>
+  </div>
+
+  <section class="stress-section">
+    <div class="stress-section-heading">
+      <span class="stress-step">01</span>
+      <div>
+        <h4>Որտե՞ղ են ուշադրության հիմնական ազդակները</h4>
+        <p>Սրանք ստուգման ուղղություններ են, ոչ թե հաստատված խնդիրներ կամ դեֆոլտի հավանականություն։</p>
+      </div>
+    </div>
+
+    <div id="vulnerabilityList" class="vulnerability-grid"></div>
+  </section>
+
+  <section class="stress-section stress-scenario">
+    <div class="stress-section-heading">
+      <span class="stress-step">02</span>
+      <div>
+        <h4>Ինչպե՞ս է գործում սթրես-սցենարը</h4>
+        <p>
+          2025 թ․ տվյալների հիման վրա փոխեք երեք ենթադրություն։
+          Արդյունքը վերահաշվարկվում է մուտքագրելիս։
+        </p>
+      </div>
+    </div>
+
+    <div class="stress-controls">
+      <label class="stress-input">
+        <span class="stress-input-number">A</span>
+        <span class="stress-input-copy">
+          <strong>Հասույթի նվազում</strong>
+          <small>Վաճառքի հասույթի նվազման ենթադրություն</small>
+        </span>
+        <span class="stress-input-field">
+          <input id="stressRevenue" type="number" min="0" max="50" step="1" value="10">
+          <b>%</b>
+        </span>
+      </label>
+
+      <label class="stress-input">
+        <span class="stress-input-number">B</span>
+        <span class="stress-input-copy">
+          <strong>Ինքնարժեքի աճ</strong>
+          <small>Վաճառքի ինքնարժեքի լրացուցիչ աճ</small>
+        </span>
+        <span class="stress-input-field">
+          <input id="stressCost" type="number" min="0" max="50" step="1" value="5">
+          <b>%</b>
+        </span>
+      </label>
+
+      <label class="stress-input">
+        <span class="stress-input-number">C</span>
+        <span class="stress-input-copy">
+          <strong>Աշխատավարձերի աճ</strong>
+          <small>Աշխատավարձերի և անձնակազմի ծախսերի աճ</small>
+        </span>
+        <span class="stress-input-field">
+          <input id="stressSalary" type="number" min="0" max="50" step="1" value="10">
+          <b>%</b>
+        </span>
+      </label>
+    </div>
+
+    <div class="stress-result-heading">
+      <span>03</span>
+      <div>
+        <h4>Սցենարի արդյունքը</h4>
+        <p>Ստորև կտեսնեք ելակետային և սթրեսային շահույթի համեմատությունը։</p>
+      </div>
+    </div>
+
+    <div id="stressResult" class="stress-result" aria-live="polite"></div>
+
+    <details class="stress-method">
+      <summary>Ինչպե՞ս է կատարվում հաշվարկը և ի՞նչը ներառված չէ</summary>
+      <div class="stress-method-content">
+        <p>
+          Հասույթի նվազման դեպքում վաճառքի ինքնարժեքը նույնպես նվազում է՝
+          2025 թ․ ինքնարժեք/հասույթ հարաբերակցության չափով։
+          Ինքնարժեքի աճի ենթադրությունը կիրառվում է նվազեցված հասույթի
+          համապատասխան ինքնարժեքի նկատմամբ։
+        </p>
+        <p>
+          Վարչական, իրացման և այլ գործառնական ծախսերը պահվում են հաստատուն։
+          Աշխատավարձերի ենթադրված աճը հաշվարկվում է որպես լրացուցիչ ծախս։
+          Մոդելը չի ներառում հարկերի, գների ու ծավալների, փոխարժեքի,
+          շրջանառու կապիտալի կամ կառավարման արձագանքի փոփոխությունները։
+        </p>
+        <p class="stress-caveat">
+          Սա զգայունության պարզեցված վերլուծություն է, ոչ թե պաշտոնական
+          կանխատեսում։ Իրական արդյունքը կարող է էապես տարբերվել։
+        </p>
+      </div>
+    </details>
+  </section>
+</article>
+
+    <article class="analysis-card analysis-card-wide data-quality-panel">
+  <div class="dq-heading">
+    <span class="dq-eyebrow">ՄԵԹՈԴԱԲԱՆԱԿԱՆ ՆՇՈՒՄՆԵՐ · 2019–2025</span>
+    <h3>Տվյալների որակի կարևոր նշումներ</h3>
+    <p>Սեղմեք որևէ քարտ՝ մանրամասները բացելու համար։</p>
+  </div>
+
+  <div class="dq-grid">
+    <details class="dq-card dq-card-warning">
+      <summary>
+        <span class="dq-number">01</span>
+        <span class="dq-summary-text">
+          <span class="dq-label">ՀԱՇՎԵԿՇՌԻ ՍՏՈՒԳՈՒՄ</span>
+          <strong>Մի քանի տարվա տարբերությունը զրո չէ</strong>
+          <span class="dq-teaser">Առավել մեծ տարբերությունը՝ 2019-ին</span>
+        </span>
+        <span class="dq-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dq-details">
+        <p>
+          2019, 2020, 2023 և 2024 թվականների հաշվեկշռի ստուգման տողում
+          տարբերությունը զրո չէ։ Ամենամեծ տարբերությունը 2019 թվականի
+          <strong>56,462 հազ. դրամն</strong> է։
+        </p>
+        <p class="dq-action">
+          <strong>Մեկնաբանություն․</strong> անհրաժեշտ է համադրել սկզբնական
+          ֆինանսական հաշվետվությունների և տվյալների հաշվարկների հետ։
+        </p>
+      </div>
+    </details>
+
+    <details class="dq-card dq-card-warning">
+      <summary>
+        <span class="dq-number">02</span>
+        <span class="dq-summary-text">
+          <span class="dq-label">ԴՐԱՄԱԿԱՆ ՄԻՋՈՑՆԵՐ · 2025</span>
+          <strong>Հաշվետվություններում մնացորդները տարբեր են</strong>
+          <span class="dq-teaser">Տարբերությունը՝ 4,192 հազ. դրամ</span>
+        </span>
+        <span class="dq-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dq-details">
+        <p>
+          Դրամական հոսքերի հաշվետվության տարեվերջի մնացորդը
+          <strong>79,962 հազ. դրամ</strong> է, իսկ հաշվեկշռում դրամական
+          միջոցները՝ <strong>84,154 հազ. դրամ</strong>։
+        </p>
+        <p class="dq-action">
+          <strong>Մեկնաբանություն․</strong> հաշվետվություններում ցուցադրված
+          գումարների տարբերությունը 4,192 հազ. դրամ է և կարիք ունի
+          սկզբնաղբյուրների հետ համադրման։
+        </p>
+      </div>
+    </details>
+
+    <details class="dq-card dq-card-info">
+      <summary>
+        <span class="dq-number">03</span>
+        <span class="dq-summary-text">
+          <span class="dq-label">ԱՈՒԴԻՏՈՐԱԿԱՆ ԿԱՐԾԻՔ</span>
+          <strong>Կարծիքի տեսակը փոխվում է 2025-ին</strong>
+          <span class="dq-teaser">2019–2024՝ վերապահումով</span>
+        </span>
+        <span class="dq-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dq-details">
+        <p>
+          Տվյալաշարում 2019–2024 թվականների աուդիտորական եզրակացությունը
+          նշված է <strong>«վերապահումով»</strong>, իսկ 2025 թվականի
+          եզրակացությունը՝ <strong>«անվերապահ (դրական)»</strong>։
+        </p>
+        <p class="dq-action">
+          <strong>Մեկնաբանություն․</strong> կարծիքների հիմքերը հասկանալու
+          համար անհրաժեշտ է ուսումնասիրել յուրաքանչյուր տարվա
+          աուդիտորական եզրակացությունը։
+        </p>
+      </div>
+    </details>
+
+    <details class="dq-card dq-card-neutral">
+      <summary>
+        <span class="dq-number">04</span>
+        <span class="dq-summary-text">
+          <span class="dq-label">ՀԱՇՎԵԿՇՌԱՅԻՆ ՀՈԴՎԱԾՆԵՐ</span>
+          <strong>Որոշ հանրագումարներում կան փոքր տարբերություններ</strong>
+          <span class="dq-teaser">Ցուցանիշները չեն ճշգրտվել ինքնուրույն</span>
+        </span>
+        <span class="dq-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dq-details">
+        <p>
+          Տվյալաշարում որոշ հաշվեկշռային հոդվածների գումարները փոքր
+          տարբերություններ ունեն ստուգման հանրագումարներից։
+        </p>
+        <p class="dq-action">
+          <strong>Մեթոդաբանություն․</strong> մեկնաբանելիս նախապատվությունը
+          տրվել է առանձին ներկայացված ցուցանիշներին, այլ ոչ թե
+          ինքնուրույն ճշգրտված արժեքներին։
+        </p>
+      </div>
+    </details>
+  </div>
+</article>
+
+<section class="analysis-card analysis-card-wide conclusions">
+    <div class="conclusions-heading">
+    <span>ՖԻՆԱՆՍԱԿԱՆ ԱՄՓՈՓՈՒՄ · 2019–2025</span>
+    <h2>Ընդհանուր եզրակացություններ</h2>
+    <p>Հիմնական միտումները և ուշադրության ոլորտները։ Սեղմեք քարտի վրա՝ մանրամասները բացելու համար։</p>
+  </div>
+
+  <div class="conclusion-kpis">
+    <article class="conclusion-kpi">
+      <span>Հասույթի աճ · 2019–2025</span>
+      <strong>+71.9%</strong>
+      <small>5,773.8 → 9,922.5 մլն դրամ</small>
+    </article>
+
+    <article class="conclusion-kpi attention">
+      <span>EBIT-ի փոփոխություն · 2025</span>
+      <strong>−30.3%</strong>
+      <small>2024-ի համեմատ</small>
+    </article>
+
+    <article class="conclusion-kpi">
+      <span>Արագ իրացվելիություն · 2025</span>
+      <strong>2.02×</strong>
+      <small>Ընթացիկ գործակիցը՝ 3.79×</small>
+    </article>
+
+    <article class="conclusion-kpi attention">
+      <span>Գործառնական հոսք / զուտ շահույթ</span>
+      <strong>9.0%</strong>
+      <small>118.9 մլն դրամ գործառնական հոսք</small>
+    </article>
+
+    <article class="conclusion-kpi attention">
+  <span>Զուտ շահույթի փոփոխություն · 2025</span>
+  <strong>−27.4%</strong>
+  <small>2024-ի համեմատ</small>
+</article>
+  </div>
+
+  <div class="conclusion-cards">
+    <details class="conclusion-card">
+      <summary>
+        <span class="conclusion-icon">↗</span>
+        <span>
+          <strong>Հասույթն աճել է</strong>
+          <small>2019–2025 թթ.՝ մոտ 71.9%</small>
+        </span>
+        <span class="conclusion-arrow">＋</span>
+      </summary>
+      <p>
+        Հասույթը 5,773.8 մլն դրամից հասել է 9,922.5 մլն դրամի։
+        Սա ցույց է տալիս հասույթի աճը, բայց առանձին չի բացահայտում
+        գնի և վաճառքի ծավալի ազդեցությունները։
+      </p>
+    </details>
+
+    <details class="conclusion-card attention">
+      <summary>
+        <span class="conclusion-icon">!</span>
+        <span>
+          <strong>Շահութաբերության վրա ճնշման ազդակ կա</strong>
+          <small>Հասույթն աճել է, EBIT-ն ու զուտ շահույթը նվազել</small>
+        </span>
+        <span class="conclusion-arrow">＋</span>
+      </summary>
+      <p>
+        2025-ին հասույթն աճել է մոտ 3.5%-ով, բայց EBIT-ը նվազել է մոտ
+        30.3%-ով, իսկ զուտ շահույթը՝ մոտ 27.4%-ով։ Պատճառը պարզելու համար
+        պետք է ուսումնասիրել ծախսերի մանրամասն կազմը։
+      </p>
+    </details>
+
+    <details class="conclusion-card">
+      <summary>
+        <span class="conclusion-icon">◉</span>
+        <span>
+          <strong>Հաշվեկշռային իրացվելիությունը բարձր է</strong>
+          <small>Ընթացիկ՝ 3.79× · արագ՝ 2.02×</small>
+        </span>
+        <span class="conclusion-arrow">＋</span>
+      </summary>
+      <p>
+        Դրամական միջոցների հարաբերակցությունը 0.052× է, ուստի կարճաժամկետ
+        վճարումների պլանավորումը կարևոր է։ Գործակիցները պետք է դիտարկել
+        նաև պաշարների և դեբիտորական պարտքերի հետ միասին։
+      </p>
+    </details>
+
+    <details class="conclusion-card">
+      <summary>
+        <span class="conclusion-icon">◇</span>
+        <span>
+          <strong>Ֆինանսավորման հիմնական աղբյուրը սեփական կապիտալն է</strong>
+          <small>2025-ին՝ ակտիվների մոտ 77.6%-ը</small>
+        </span>
+        <span class="conclusion-arrow">＋</span>
+      </summary>
+      <p>
+        2025-ին սեփական կապիտալը կազմել է ընդհանուր ակտիվների մոտ 77.6%-ը։
+        Սա ներկայացնում է ֆինանսավորման կառուցվածքը։
+      </p>
+    </details>
+
+    <details class="conclusion-card attention">
+      <summary>
+        <span class="conclusion-icon">↘</span>
+        <span>
+          <strong>Կանխիկ հոսքը ցածր է զուտ շահույթից</strong>
+          <small>118.9 մլն դրամ · զուտ շահույթի մոտ 9.0%-ը</small>
+        </span>
+        <span class="conclusion-arrow">＋</span>
+      </summary>
+      <p>
+        Տարբերությունը պահանջում է շրջանառու կապիտալի և դրամական հոսքերի
+        հաշվետվության մանրամասն ուսումնասիրություն։ Միայն այս ցուցանիշով
+        հնարավոր չէ որոշել պատճառը։
+      </p>
+    </details>
+  </div>
+</section>
+</section>
+   
+<section class="page" id="dictionary">
+  <div class="section-head">
+    <div>
+      <h2>Ցուցանիշների բառարան</h2>
+      <p class="sub">
+        Վերլուծության բաժնում ներկայացված հիմնական ֆինանսական ցուցանիշների
+        բացատրությունները և հաշվարկման բանաձևերը։
+      </p>
+    </div>
+  </div>
+
+  <div class="dictionary-controls">
+    <label class="dictionary-search">
+      <span class="visually-hidden">Որոնել ցուցանիշ</span>
+      <input
+        type="search"
+        id="dictionarySearch"
+        placeholder="Որոնել ցուցանիշ կամ տերմին…"
+        aria-label="Որոնել բառարանում">
+    </label>
+
+    <select id="dictionaryCategory" aria-label="Ընտրել ցուցանիշների խումբը">
+      <option value="all">Բոլոր բաժինները</option>
+      <option value="profit">Հասույթ և շահութաբերություն</option>
+      <option value="liquidity">Իրացվելիություն</option>
+      <option value="cash">Դրամական հոսքեր</option>
+      <option value="returns">Եկամտաբերություն</option>
+    </select>
+  </div>
+
+  <div class="dictionary-grid" id="dictionaryGrid">
+
+    <details class="dictionary-card" data-category="profit">
+      <summary>
+        <span class="dictionary-icon">₽</span>
+        <span class="dictionary-title">
+          <strong>Հասույթ</strong>
+          <small>Վաճառքից ստացված եկամուտ</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ընկերության հիմնական գործունեությունից ապրանքների վաճառքի կամ
+          ծառայությունների մատուցման դիմաց ստացված եկամուտն է՝ մինչև ծախսերը
+          հանելը։
+        </p>
+        <div class="dictionary-formula">
+          Հասույթ = վաճառքի քանակ × վաճառքի գին
+        </div>
+        <p><strong>Չափման միավոր․</strong> մլն դրամ։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="profit">
+      <summary>
+        <span class="dictionary-icon">G</span>
+        <span class="dictionary-title">
+          <strong>Համախառն շահույթ</strong>
+          <small>Հասույթից հանած վաճառքի ինքնարժեքը</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ցույց է տալիս, թե վաճառքի ինքնարժեքը հանելուց հետո որքան գումար է
+          մնում՝ մինչև գործառնական և այլ ծախսերը։
+        </p>
+        <div class="dictionary-formula">
+          Համախառն շահույթ = հասույթ − վաճառքի ինքնարժեք
+        </div>
+        <p><strong>Չափման միավոր․</strong> մլն դրամ։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="profit">
+      <summary>
+        <span class="dictionary-icon">%</span>
+        <span class="dictionary-title">
+          <strong>Համախառն մարժա</strong>
+          <small>Համախառն շահույթի բաժինը հասույթում</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ցույց է տալիս՝ հասույթի յուրաքանչյուր դրամից որքանն է մնում
+          վաճառքի ինքնարժեքը հանելուց հետո։
+        </p>
+        <div class="dictionary-formula">
+          Համախառն մարժա = համախառն շահույթ ÷ հասույթ × 100%
+        </div>
+        <p>Բարձր մարժան ինքնին շահութաբերության ամբողջ պատկերը չի նկարագրում․
+          պետք է հաշվի առնել նաև գործառնական և ֆինանսական ծախսերը։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="profit">
+      <summary>
+        <span class="dictionary-icon">E</span>
+        <span class="dictionary-title">
+          <strong>EBIT</strong>
+          <small>Շահույթ՝ մինչև տոկոսներն ու հարկերը</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Գործառնական գործունեության արդյունքի գնահատման ցուցանիշ է՝ մինչև
+          տոկոսային ծախսերն ու շահութահարկը։
+        </p>
+        <div class="dictionary-formula">
+          EBIT = հասույթ − վաճառքի ինքնարժեք − գործառնական ծախսեր
+        </div>
+        <p><strong>Չափման միավոր․</strong> մլն դրամ։ Հաշվետվություններում
+          կիրառվող ներկայացումը կարող է տարբեր լինել։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="profit">
+      <summary>
+        <span class="dictionary-icon">%</span>
+        <span class="dictionary-title">
+          <strong>Գործառնական մարժա</strong>
+          <small>EBIT-ի բաժինը հասույթում</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ցույց է տալիս, թե հասույթի յուրաքանչյուր դրամից որքան է կազմում
+          գործառնական շահույթը։
+        </p>
+        <div class="dictionary-formula">
+          Գործառնական մարժա = EBIT ÷ հասույթ × 100%
+        </div>
+        <p>Օգնում է դիտարկել հիմնական գործունեության շահութաբերությունը՝
+          տարբեր տարիների կամ ընկերությունների միջև։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="profit">
+      <summary>
+        <span class="dictionary-icon">N</span>
+        <span class="dictionary-title">
+          <strong>Զուտ շահույթ</strong>
+          <small>Հարկերից և այլ ծախսերից հետո մնացած շահույթը</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Հաշվետու ժամանակաշրջանի վերջնական ֆինանսական արդյունքն է՝
+          ծախսերը, տոկոսները և հարկերը հաշվառելուց հետո։
+        </p>
+        <p><strong>Չափման միավոր․</strong> մլն դրամ։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="profit">
+      <summary>
+        <span class="dictionary-icon">%</span>
+        <span class="dictionary-title">
+          <strong>Զուտ մարժա</strong>
+          <small>Զուտ շահույթի բաժինը հասույթում</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ցույց է տալիս, թե հասույթի յուրաքանչյուր դրամից որքան է մնում
+          որպես զուտ շահույթ։
+        </p>
+        <div class="dictionary-formula">
+          Զուտ մարժա = զուտ շահույթ ÷ հասույթ × 100%
+        </div>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="liquidity">
+      <summary>
+        <span class="dictionary-icon">CR</span>
+        <span class="dictionary-title">
+          <strong>Ընթացիկ իրացվելիության գործակից</strong>
+          <small>Ընթացիկ ակտիվների ծածկույթը ընթացիկ պարտավորություններով</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Գնահատում է, թե ընկերության կարճաժամկետ ակտիվները որքանով են
+          ծածկում կարճաժամկետ պարտավորությունները։
+        </p>
+        <div class="dictionary-formula">
+          Ընթացիկ գործակից = ընթացիկ ակտիվներ ÷ ընթացիկ պարտավորություններ
+        </div>
+        <p><strong>Չափման միավոր․</strong> անգամ (×)։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="liquidity">
+      <summary>
+        <span class="dictionary-icon">QR</span>
+        <span class="dictionary-title">
+          <strong>Արագ իրացվելիության գործակից</strong>
+          <small>Իրացվելի ակտիվների ծածկույթը՝ առանց պաշարների</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ընթացիկ պարտավորությունները համեմատում է ավելի արագ իրացվելի
+          ընթացիկ ակտիվների հետ։ Բառարանում կիրառված պարզեցված բանաձևով
+          պաշարները հանվում են ընթացիկ ակտիվներից։
+        </p>
+        <div class="dictionary-formula">
+          Արագ գործակից = (ընթացիկ ակտիվներ − պաշարներ) ÷ ընթացիկ պարտավորություններ
+        </div>
+        <p>Տարբեր հաշվետվություններում կարող են կիրառվել արագ ակտիվների
+          այլ կազմեր։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="liquidity">
+      <summary>
+        <span class="dictionary-icon">Cash</span>
+        <span class="dictionary-title">
+          <strong>Դրամական միջոցների գործակից</strong>
+          <small>Կանխիկի ծածկույթը ընթացիկ պարտավորությունների նկատմամբ</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ցույց է տալիս՝ ընթացիկ պարտավորությունների որ մասն է հնարավոր
+          ծածկել դրամական միջոցներով՝ առանց պաշարների կամ դեբիտորական
+          պարտքերի հաշվարկման։
+        </p>
+        <div class="dictionary-formula">
+          Դրամական գործակից = դրամական միջոցներ ÷ ընթացիկ պարտավորություններ
+        </div>
+        <p><strong>Չափման միավոր․</strong> անգամ (×)։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="cash">
+      <summary>
+        <span class="dictionary-icon">CF</span>
+        <span class="dictionary-title">
+          <strong>Գործառնական դրամական հոսք</strong>
+          <small>Հիմնական գործունեությունից ստացված կամ օգտագործված կանխիկը</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Դրամական միջոցների այն հոսքն է, որը կապված է ընկերության
+          հիմնական՝ առօրյա գործունեության հետ։
+        </p>
+        <p>
+          Այն կարող է տարբերվել զուտ շահույթից, քանի որ շահույթը հաշվարկվում
+          է հաշվեգրման սկզբունքով, իսկ դրամական հոսքը՝ իրական մուտքերի և
+          ելքերի շարժով։
+        </p>
+        <p><strong>Չափման միավոր․</strong> մլն դրամ։</p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="returns">
+      <summary>
+        <span class="dictionary-icon">ROE</span>
+        <span class="dictionary-title">
+          <strong>ROE — սեփական կապիտալի եկամտաբերություն</strong>
+          <small>Զուտ շահույթի հարաբերությունը սեփական կապիտալին</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Ցույց է տալիս, թե սեփական կապիտալի նկատմամբ որքան զուտ շահույթ է
+          ստացվել տվյալ ժամանակաշրջանում։
+        </p>
+        <div class="dictionary-formula">
+          ROE = զուտ շահույթ ÷ սեփական կապիտալ × 100%
+        </div>
+        <p>
+          Ձեր տվյալաշարում ROE-ն ներկայացված է արդեն հաշվարկված արժեքով։
+          Միջին կամ տարեվերջի կապիտալ կիրառելը կարող է տարբեր արդյունք տալ։
+        </p>
+      </div>
+    </details>
+
+    <details class="dictionary-card" data-category="returns">
+      <summary>
+        <span class="dictionary-icon">ROA</span>
+        <span class="dictionary-title">
+          <strong>ROA — ակտիվների եկամտաբերություն</strong>
+          <small>Շահույթի հարաբերությունը ակտիվներին</small>
+        </span>
+        <span class="dictionary-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="dictionary-content">
+        <p>
+          Գնահատում է, թե ընկերության ակտիվներն ինչ արդյունավետությամբ են
+          օգտագործվել շահույթ ստեղծելու համար։
+        </p>
+        <div class="dictionary-formula">
+          Ընդհանուր ձևով՝ ROA = զուտ շահույթ ÷ ակտիվներ × 100%
+        </div>
+        <p>
+          Ձեր կայքի մեթոդաբանական նշման համաձայն՝ ROA-ն ներկայացված է
+          սկզբնական տվյալաշարում նշված արժեքով․ այն կարող է տարբերվել այլ
+          հաշվարկային մոտեցումներով ստացված ROA-ից։
+        </p>
+      </div>
+    </details>
+
+  </div>
+
+  <p class="dictionary-empty" id="dictionaryEmpty" hidden>
+    Այդ որոնման կամ բաժնի համար ցուցանիշ չի գտնվել։
+  </p>
+</section>
+    <footer>
+      Պատրաստված ուսումնական/վերլուծական ներկայացման նպատակով։ Ընկերության պատմական տեղեկությունների աղբյուրը՝ «Kilikia html.docx»։
+    </footer>
+  </main>
+
+</div>
+
+
+<script>
+/* Բաժինների մենյու */
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => go(button.dataset.page));
+});
+
+/* Մութ ռեժիմ */
+const themeBtn = document.getElementById("themeBtn");
+
+themeBtn.addEventListener("click", () => {
+  const isDark = document.body.classList.toggle("dark");
+  themeBtn.setAttribute("aria-pressed", String(isDark));
+  themeBtn.textContent = isDark ? "☀ Բաց ռեժիմ" : "☾ Մութ ռեժիմ";
+});
+
+
+
+
+/* =========================================================
+   ՆԱՎԻԳԱՑԻԱ
+   ========================================================= */
+
+function go(pageId) {
+  const page = document.getElementById(pageId);
+  if (!page) return;
+
+  document.querySelectorAll(".page").forEach(item => {
+    item.classList.toggle("active", item.id === pageId);
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    const active = button.dataset.page === pageId;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
+  });
+
+  const labels = {
+    home: "Գլխավոր / Ներկայացում",
+    company: "Ընկերության մասին / Պատմություն",
+    analysis: "Վերլուծություն / Ցուցանիշներ",
+    dictionary: "Բառարան / Սահմանումներ"
+  };
+
+  document.getElementById("crumb").textContent = labels[pageId] || pageId;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (pageId === "analysis" && typeof renderAnalysisNew === "function") {
+  requestAnimationFrame(renderAnalysisNew);
+}
+}
+</script>
+
+<script>
+/* Լիաէկրան */
+const fullBtn = document.getElementById("fullBtn");
+
+if (fullBtn) {
+  fullBtn.addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      console.error("Լիաէկրանի ռեժիմը հասանելի չէ:", error);
+    }
+  });
+}
+</script>
+
+
+
+<script>
+const analysisData = [
+ {year:2019, salary: 985400, revenue:5773843, gross:2074009, ebit:1407157, net:1077286, assets:6895664, currentAssets:3301462, inventory:1905000, cash:72228, equity:5761875, liabilities:1077327, currentLiabilities:1077327, opCash:576000, currentRatio:3.0644938816, quickRatio:1.296228536, cashRatio:0.06704371096, grossMargin:0.3592077235, opMargin:0.2437123767, netMargin:0.186580411, roe:0.1869679575, audit:"Վերապահումով"},
+ {year:2020, salary: 1024300, revenue:5576270, gross:1843938, ebit:1081539, net:818365, assets:7349717, currentAssets:3728971, inventory:2076029, cash:97529, equity:6080240, liabilities:1269067, currentLiabilities:1179537, opCash:700000, currentRatio:3.1613853571, quickRatio:1.4013481561, cashRatio:0.08268413793, grossMargin:0.3306758819, opMargin:0.1939538437, netMargin:0.1467584963, roe:0.1345941937, audit:"Վերապահումով"},
+ {year:2021, salary: 1180500, revenue:8019813, gross:2754659, ebit:1920282, net:1540397, assets:8055910, currentAssets:4227270, inventory:2436045, cash:266044, equity:6334267, liabilities:1721643, currentLiabilities:1632113, opCash:1578039, currentRatio:2.5900596344, quickRatio:1.0974883479, cashRatio:0.1630058703, grossMargin:0.3434816996, opMargin:0.2394422414, netMargin:0.1920739299, roe:0.2431847284, audit:"Վերապահումով"},
+ {year:2022, salary: 1342000, revenue:9672875, gross:3471095, ebit:2497044, net:2023305, assets:8914427, currentAssets:4318572, inventory:2604994, cash:184683, equity:7054825, liabilities:1859602, currentLiabilities:1235937, opCash:1924778, currentRatio:3.4941683921, quickRatio:1.3864606367, cashRatio:0.1494275194, grossMargin:0.3588483259, opMargin:0.2581491025, netMargin:0.2091730742, roe:0.2867973337, audit:"Վերապահումով"},
+ {year:2023, salary: 1410800, revenue:9311800, gross:3311554, ebit:2136257, net:1663041, assets:10303503, currentAssets:4876991, inventory:2831225, cash:101890, equity:7777866, liabilities:2526535, currentLiabilities:1700577, opCash:834328, currentRatio:2.867844855, quickRatio:1.202983458, cashRatio:0.05991495828, grossMargin:0.355629846, opMargin:0.2294139694, netMargin:0.1785950085, roe:0.2138171318, audit:"Վերապահումով"},
+ {year:2024, salary: 1495200, revenue:9583526, gross:3375669, ebit:2293614, net:1824513, assets:10814833, currentAssets:5053643, inventory:2520716, cash:160428, equity:8895279, liabilities:1921849, currentLiabilities:1323537, opCash:1223240, currentRatio:3.8182861529, quickRatio:1.9137560945, cashRatio:0.1212115717, grossMargin:0.3522366403, opMargin:0.2393288232, netMargin:0.1903801377, roe:0.2051102613, audit:"Վերապահումով"},
+ {year:2025, salary: 1720500, revenue:9922506, gross:3297534, ebit:1599459, net:1325405, assets:12455035, currentAssets:6152063, inventory:2876200, cash:84154, equity:9667181, liabilities:2787854, currentLiabilities:1624531, opCash:118909, currentRatio:3.7869779032, quickRatio:2.0164976846, cashRatio:0.05180202779, grossMargin:0.3323287484, opMargin:0.161195065, netMargin:0.133575631, roe:0.1371035672, audit:"Անվերապահ (դրական)"}
+];
+
+const aFmt = (v,d=1) => Number(v).toLocaleString("hy-AM",{minimumFractionDigits:d,maximumFractionDigits:d});
+const aM = v => aFmt(v/1000,1);
+const aPct = v => `${aFmt(v*100,1)}%`;
+
+
+let chartPointTooltip;
+
+function getChartPointTooltip() {
+  if (chartPointTooltip) return chartPointTooltip;
+
+  chartPointTooltip = document.createElement("div");
+  chartPointTooltip.className = "chart-point-tooltip";
+  chartPointTooltip.setAttribute("role", "status");
+  document.body.appendChild(chartPointTooltip);
+
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".analysis-chart canvas")) {
+      chartPointTooltip.style.display = "none";
+    }
+  });
+
+  window.addEventListener("scroll", () => {
+    chartPointTooltip.style.display = "none";
+  }, true);
+
+  return chartPointTooltip;
+}
+
+function showChartPointTooltip(html, clientX, clientY) {
+  const tooltip = getChartPointTooltip();
+  tooltip.innerHTML = html;
+  tooltip.style.display = "block";
+
+  const margin = 12;
+  const rect = tooltip.getBoundingClientRect();
+
+  let left = clientX + 12;
+  let top = clientY + 12;
+
+  if (left + rect.width > window.innerWidth - margin) {
+    left = clientX - rect.width - 12;
+  }
+
+  if (top + rect.height > window.innerHeight - margin) {
+    top = clientY - rect.height - 12;
+  }
+
+  tooltip.style.left = `${Math.max(margin, left)}px`;
+  tooltip.style.top = `${Math.max(margin, top)}px`;
+}
+
+function analysisCanvas(id) {
+  const c=document.getElementById(id);
+  if(!c) return null;
+  const r=c.getBoundingClientRect(), d=window.devicePixelRatio||1;
+  if(r.width<20||r.height<20) return null;
+  c.width=r.width*d; c.height=r.height*d;
+  const x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0);
+  return {c,x,w:r.width,h:r.height};
+}
+
+function analysisLine(id, sets, labels, percent = false) {
+  const q = analysisCanvas(id);
+  if (!q) return;
+
+  const { c, x, w, h } = q;
+  const css = getComputedStyle(document.body);
+  const pad = { l: 48, r: 12, t: 15, b: 30 };
+  const cw = w - pad.l - pad.r;
+  const ch = h - pad.t - pad.b;
+
+  const vals = sets.flatMap(s => s.values).filter(Number.isFinite);
+  const lo = Math.min(0, ...vals);
+  const hi = Math.max(1, ...vals) * 1.12;
+
+  const xAt = i =>
+    pad.l + (labels.length === 1 ? cw / 2 : i * cw / (labels.length - 1));
+
+  const yAt = value =>
+    pad.t + (hi - value) / (hi - lo || 1) * ch;
+
+  x.clearRect(0, 0, w, h);
+  x.font = "10px Arial";
+  x.textAlign = "right";
+
+  for (let i = 0; i <= 4; i++) {
+    const yy = pad.t + ch * i / 4;
+    const val = hi - (hi - lo) * i / 4;
+
+    x.strokeStyle = css.getPropertyValue("--line").trim();
+    x.beginPath();
+    x.moveTo(pad.l, yy);
+    x.lineTo(w - pad.r, yy);
+    x.stroke();
+
+    x.fillStyle = css.getPropertyValue("--muted").trim();
+    x.fillText(
+      percent ? `${Math.round(val)}%` : aFmt(val, 1),
+      pad.l - 5,
+      yy + 3
+    );
+  }
+
+  sets.forEach(set => {
+    x.strokeStyle = set.color;
+    x.lineWidth = 2.4;
+    x.beginPath();
+
+    set.values.forEach((value, i) => {
+      const xx = xAt(i);
+      const yy = yAt(value);
+
+      if (i === 0) x.moveTo(xx, yy);
+      else x.lineTo(xx, yy);
+    });
+
+    x.stroke();
+
+    set.values.forEach((value, i) => {
+      x.fillStyle = set.color;
+      x.beginPath();
+      x.arc(xAt(i), yAt(value), 4, 0, Math.PI * 2);
+      x.fill();
+    });
+  });
+
+  x.textAlign = "center";
+  x.fillStyle = css.getPropertyValue("--muted").trim();
+
+  labels.forEach((label, i) => {
+    x.fillText(String(label), xAt(i), h - 8);
+  });
+
+  /* Սեղմել կետին՝ տվյալը տեսնելու համար */
+  c.onclick = event => {
+    const rect = c.getBoundingClientRect();
+
+    // Canvas-ի CSS չափերի և ներքին չափերի տարբերությունը հաշվի ենք առնում
+    const scaleX = w / rect.width;
+    const scaleY = h / rect.height;
+    const clickX = (event.clientX - rect.left) * scaleX;
+    const clickY = (event.clientY - rect.top) * scaleY;
+
+    let nearest = null;
+
+    sets.forEach((set, setIndex) => {
+      set.values.forEach((value, i) => {
+        if (!Number.isFinite(value)) return;
+
+        const dx = xAt(i) - clickX;
+        const dy = yAt(value) - clickY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (!nearest || distance < nearest.distance) {
+          nearest = { set, setIndex, value, index: i, distance };
+        }
+      });
+    });
+
+    // Կետից շատ հեռու սեղմելու դեպքում tooltip-ը փակել
+    if (!nearest || nearest.distance > 20) {
+      getChartPointTooltip().style.display = "none";
+      return;
+    }
+
+    const names = c.dataset.seriesNames
+      ? JSON.parse(c.dataset.seriesNames)
+      : sets.map((_, i) => `Շարք ${i + 1}`);
+
+    const seriesName = names[nearest.setIndex] || `Շարք ${nearest.setIndex + 1}`;
+    const year = labels[nearest.index];
+    const valueText = percent
+      ? `${aFmt(nearest.value, 2)}%`
+      : `${aFmt(nearest.value, 2)}${c.dataset.tooltipUnit || ""}`;
+
+    showChartPointTooltip(
+      `<strong>${year} թ․ · ${seriesName}</strong>Արժեք՝ ${valueText}`,
+      event.clientX,
+      event.clientY
+    );
+  };
+}
+
+function renderAnalysisNew() {
+  const select=document.getElementById("analysisYear");
+  if(!select) return;
+  if(!select.options.length) select.innerHTML=analysisData.map(r=>`<option value="${r.year}">${r.year}</option>`).join("");
+  const year=Number(select.value)||2025, row=analysisData.find(r=>r.year===year);
+  const prev=analysisData.find(r=>r.year===year-1);
+  const yoy=(v,p)=>p?`${aFmt((v/p-1)*100,1)}% տարեկան փոփոխություն`:"Առաջին համադրելի տարի";
+
+  document.getElementById("analysisKpis").innerHTML=[
+    ["Հասույթ",`${aM(row.revenue)} մլն դրամ`,yoy(row.revenue,prev?.revenue)],
+    ["Զուտ շահույթ",`${aM(row.net)} մլն դրամ`,`Զուտ մարժա՝ ${aPct(row.netMargin)}`],
+    ["Ընթացիկ իրացվելիություն",`${aFmt(row.currentRatio,2)}×`,`Արագ՝ ${aFmt(row.quickRatio,2)}×`],
+    ["Գործառնական դրամական հոսք",`${aM(row.opCash)} մլն դրամ`,`Հոսք / զուտ շահույթ՝ ${aPct(row.opCash/row.net)}`]
+  ].map(x=>`<div class="analysis-kpi"><div class="analysis-kpi-label">${x[0]}</div><div class="analysis-kpi-value">${x[1]}</div><div class="analysis-kpi-note">${x[2]}</div></div>`).join("");
+
+  analysisLine("profitChart",[
+    {color:"#087443",values:analysisData.map(r=>r.revenue/1000)},
+    {color:"#c99b49",values:analysisData.map(r=>r.net/1000)}
+  ],analysisData.map(r=>r.year));
+  document.getElementById("profitChart").dataset.seriesNames =
+  JSON.stringify(["Հասույթ", "Զուտ շահույթ"]);
+document.getElementById("profitChart").dataset.tooltipUnit = " մլն դրամ";
+  document.getElementById("profitCaption").textContent=
+    `Ընտրված ${year} թ․ հասույթը ${aM(row.revenue)} մլն դրամ է, իսկ զուտ շահույթը՝ ${aM(row.net)} մլն դրամ։`;
+
+  analysisLine("marginChartNew",[
+    {color:"#087443",values:analysisData.map(r=>r.grossMargin*100)},
+    {color:"#c99b49",values:analysisData.map(r=>r.opMargin*100)},
+    {color:"#bd4a4a",values:analysisData.map(r=>r.netMargin*100)}
+  ],analysisData.map(r=>r.year),true);
+  document.getElementById("marginChartNew").dataset.seriesNames =
+  JSON.stringify(["Համախառն մարժա", "Գործառնական մարժա", "Զուտ մարժա"]);
+  document.getElementById("marginCaptionNew").textContent=
+    `2025-ին համախառն, գործառնական և զուտ մարժաները կազմել են ${aPct(row.grossMargin)}, ${aPct(row.opMargin)} և ${aPct(row.netMargin)}։`;
+
+  analysisLine("liquidityChartNew",[
+    {color:"#087443",values:analysisData.map(r=>r.currentRatio)},
+    {color:"#c99b49",values:analysisData.map(r=>r.quickRatio)},
+    {color:"#4c78bd",values:analysisData.map(r=>r.cashRatio)}
+  ],analysisData.map(r=>r.year));
+  document.getElementById("liquidityChartNew").dataset.seriesNames =
+  JSON.stringify(["Ընթացիկ իրացվելիություն", "Արագ իրացվելիություն", "Դրամական միջոցների գործակից"]);
+document.getElementById("liquidityChartNew").dataset.tooltipUnit = "×";
+  document.getElementById("liquidityCaptionNew").textContent=
+    `${year} թ․ ընթացիկ ծածկույթը ${aFmt(row.currentRatio,2)}× է, արագը՝ ${aFmt(row.quickRatio,2)}×, իսկ դրամական միջոցների գործակիցը՝ ${aFmt(row.cashRatio,3)}×։`;
+
+  analysisLine("cashProfitChart",[
+    {color:"#087443",values:analysisData.map(r=>r.opCash/1000)},
+    {color:"#c99b49",values:analysisData.map(r=>r.net/1000)}
+  ],analysisData.map(r=>r.year));
+  document.getElementById("cashProfitChart").dataset.seriesNames =
+  JSON.stringify(["Գործառնական դրամական հոսք", "Զուտ շահույթ"]);
+document.getElementById("cashProfitChart").dataset.tooltipUnit = " մլն դրամ";
+  document.getElementById("cashCaptionNew").textContent=
+    `${year} թ․ գործառնական հոսքը զուտ շահույթի ${aPct(row.opCash/row.net)}-ն է։`;
+
+  document.getElementById("analysisTableBodyNew").innerHTML=analysisData.map(r=>`
+    <tr class="${r.year===year?"selected":""}">
+      <td>${r.year}</td><td>${aM(r.revenue)}</td><td>${aM(r.gross)}</td>
+      <td>${aM(r.ebit)}</td><td>${aM(r.net)}</td>
+      <td>${aFmt(r.currentRatio,2)}</td><td>${aFmt(r.quickRatio,2)}</td>
+      <td>${aPct(r.roe)}</td><td>${aM(r.opCash)}</td>
+    </tr>`).join("");
+
+  const comment = year===2025
+    ? `2025-ին հասույթն աճել է ${aFmt((row.revenue/prev.revenue-1)*100,1)}%-ով, մինչդեռ EBIT-ը նվազել է ${aFmt((1-row.ebit/prev.ebit)*100,1)}%-ով, իսկ զուտ շահույթը՝ ${aFmt((1-row.net/prev.net)*100,1)}%-ով։ Գործառնական մարժան 2024-ի 23.9%-ից նվազել է 16.1%-ի։ Սա շահութաբերության վատթարացման հստակ նկարագրական ազդակ է, սակայն պատճառները պարզելու համար պետք է վերանայել ինքնարժեքի ու գործառնական ծախսերի մանրամասները։`
+    : `${year} թ․ զուտ մարժան ${aPct(row.netMargin)} է, ROE-ն՝ ${aPct(row.roe)}։ Ընթացիկ և արագ իրացվելիության գործակիցները համապատասխանաբար ${aFmt(row.currentRatio,2)}× և ${aFmt(row.quickRatio,2)}× են։ Գործակիցները նկարագրում են հաշվեկշռային դիրքը և պետք է մեկնաբանվեն դրամական հոսքերի հետ միասին։`;
+  document.getElementById("yearCommentTitle").textContent=`${year} թ․ մեկնաբանություն`;
+  document.getElementById("yearComment").textContent=comment;
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const s=document.getElementById("analysisYear");
+  if(s){ s.innerHTML=analysisData.map(r=>`<option value="${r.year}">${r.year}</option>`).join(""); s.value="2025"; s.addEventListener("change",renderAnalysisNew); renderAnalysisNew(); }
+});
+window.addEventListener("resize",()=>{clearTimeout(window.__analysisNewTimer);window.__analysisNewTimer=setTimeout(renderAnalysisNew,150);});
+
+
+function renderVulnerability() {
+  const list = document.getElementById("vulnerabilityList");
+  if (!list) return;
+
+  const base = analysisData.find(r => r.year === 2025);
+  const prev = analysisData.find(r => r.year === 2024);
+  if (!base || !prev) return;
+
+  const revenueGrowth = base.revenue / prev.revenue - 1;
+  const ebitChange = base.ebit / prev.ebit - 1;
+  const netChange = base.net / prev.net - 1;
+  const opCashToProfit = base.opCash / base.net;
+  const salaryShare = base.salary / base.revenue;
+  const cashCoverage = base.cash / base.currentLiabilities;
+  const inventoryShare = base.inventory / base.currentAssets;
+
+  const signals = [
+    {
+      title: "Շահութաբերություն — բարձր ուշադրություն",
+      level: "high",
+      text: `2025-ին հասույթն աճել է ${aPct(revenueGrowth)}, իսկ EBIT-ը նվազել է ${aPct(ebitChange)} և զուտ շահույթը՝ ${aPct(netChange)}։ Գործառնական մարժան նվազել է մինչև ${aPct(base.opMargin)}։ Սա շահույթի վրա ճնշման ազդակ է. պատճառը պարզելու համար պետք է դիտարկել ինքնարժեքն ու ծախսերի կազմը։`
+    },
+    {
+      title: "Շահույթից դրամական հոսք — բարձր ուշադրություն",
+      level: "high",
+      text: `Գործառնական դրամական հոսքը զուտ շահույթի ${aPct(opCashToProfit)}-ն է։ Այս հարաբերակցությունը մեկ տարում ցածր է, բայց միայն դրանով հնարավոր չէ եզրակացնել վճարունակության կամ կանխիկի պակասի մասին։ Ուսումնասիրեք դեբիտորական պարտքերն ու պաշարների փոփոխությունը։`
+    },
+    {
+      title: "Անմիջական կանխիկ ծածկույթ — ուշադրություն",
+      level: "medium",
+      text: `Դրամական միջոցները ծածկում են ընթացիկ պարտավորությունների մոտ ${aPct(cashCoverage)}-ը։ Ընթացիկ և արագ գործակիցները բարձր են 1-ից, բայց վճարումների ժամկետներն ու դեբիտորական պարտքերի հավաքագրումը կարևոր են։`
+    },
+    {
+      title: "Պաշարների կապակցում — հետևել",
+      level: "medium",
+      text: `Պաշարները կազմում են ընթացիկ ակտիվների մոտ ${aPct(inventoryShare)}-ը։ Պաշարների դանդաղ շրջանառությունը կարող է սահմանափակել հասանելի կանխիկը, սակայն պաշարների որակի կամ շրջանառության տվյալներ այստեղ չկան։`
+    },
+    {
+      title: "Աշխատավարձերի ծախս — դիտարկել",
+      level: "medium",
+      text: `Աշխատավարձերի և անձնակազմի հատկացումների ծախսերը կազմում են հասույթի մոտ ${aPct(salaryShare)}-ը։ Հետևեք դրանց աճին՝ աշխատակիցների քանակի և աշխատանքի արտադրողականության հետ համադրելով։`
+    },
+    {
+      title: "Կապիտալի կառուցվածք — համեմատաբար կայուն",
+      level: "low",
+      text: `Սեփական կապիտալը կազմում է ակտիվների մոտ ${aPct(base.equity / base.assets)}-ը։ Սա կապիտալի կառուցվածքի նկարագրական դրական ազդակ է, բայց չի վերացնում շահութաբերության և դրամական հոսքերի դիտարկման անհրաժեշտությունը։`
+    }
+  ];
+
+  list.innerHTML = signals.map(s => `
+    <div class="vulnerability-item ${s.level}">
+      <strong>${s.title}</strong>
+      <p>${s.text}</p>
+    </div>
+  `).join("");
+
+  renderStressScenario();
+}
+
+function renderStressScenario() {
+  const result = document.getElementById("stressResult");
+  if (!result) return;
+
+  const base = analysisData.find(r => r.year === 2025);
+  if (!base) return;
+
+  const revenueDrop = Math.max(0, Math.min(50, Number(document.getElementById("stressRevenue").value) || 0)) / 100;
+  const costIncrease = Math.max(0, Math.min(50, Number(document.getElementById("stressCost").value) || 0)) / 100;
+  const salaryIncrease = Math.max(0, Math.min(50, Number(document.getElementById("stressSalary").value) || 0)) / 100;
+
+  const newRevenue = base.revenue * (1 - revenueDrop);
+  const baseCost = base.revenue - base.gross;
+  const newCost = baseCost * (1 - revenueDrop) * (1 + costIncrease);
+  const salaryDelta = (base.salary || 0) * salaryIncrease;
+
+  // EBIT-ը հաշվարկվում է՝ հասույթ + բացասական ինքնարժեք + գործառնական ծախսեր։
+  const baseOperatingExpenses = base.gross - base.ebit;
+  const stressedEbit = newRevenue - newCost - baseOperatingExpenses - salaryDelta;
+  const stressedEbitMargin = stressedEbit / newRevenue;
+  const stressedEbt = stressedEbit - 17826 + 57893 - 11516;
+  const taxRatio = 302605 / 1628010;
+  const stressedNet = stressedEbt * (1 - taxRatio);
+  const profitChange = stressedNet / base.net - 1;
+
+  result.innerHTML = `
+    <strong>Սցենարի հաշվարկային արդյունք.</strong>
+    հասույթ՝ ${aM(newRevenue)} մլն դրամ,
+    EBIT՝ ${aM(stressedEbit)} մլն դրամ
+    (մարժա՝ ${aPct(stressedEbitMargin)}),
+    զուտ շահույթ՝ մոտ ${aM(stressedNet)} մլն դրամ։
+    Զուտ շահույթի փոփոխությունը 2025-ի փաստացի ցուցանիշից՝
+    <strong>${aPct(profitChange)}</strong>։
+    <br><small>
+    Համեմատության ելակետ՝ 2025-ի փաստացի հասույթ ${aM(base.revenue)} մլն դրամ,
+    EBIT ${aM(base.ebit)} մլն դրամ և զուտ շահույթ ${aM(base.net)} մլն դրամ։
+    </small>
+  `;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderVulnerability();
+
+  ["stressRevenue", "stressCost", "stressSalary"].forEach(id => {
+    document.getElementById(id)?.addEventListener("input", renderStressScenario);
+  });
+});
+
+/* Բառարանի որոնում և բաժինների ֆիլտրում */
+document.addEventListener("DOMContentLoaded", () => {
+  const search = document.getElementById("dictionarySearch");
+  const category = document.getElementById("dictionaryCategory");
+  const cards = [...document.querySelectorAll("#dictionary .dictionary-card")];
+  const empty = document.getElementById("dictionaryEmpty");
+
+  if (!search || !category || !cards.length) return;
+
+  function filterDictionary() {
+    const query = search.value.trim().toLocaleLowerCase("hy-AM");
+    const selectedCategory = category.value;
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const matchesText = card.textContent
+        .toLocaleLowerCase("hy-AM")
+        .includes(query);
+
+      const matchesCategory =
+        selectedCategory === "all" ||
+        card.dataset.category === selectedCategory;
+
+      const visible = matchesText && matchesCategory;
+      card.hidden = !visible;
+
+      if (visible) visibleCount++;
+    });
+
+    if (empty) empty.hidden = visibleCount !== 0;
+  }
+
+  search.addEventListener("input", filterDictionary);
+  category.addEventListener("change", filterDictionary);
+});
+</script>
+
+</body>
+</html>
